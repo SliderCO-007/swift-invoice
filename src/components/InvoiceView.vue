@@ -18,6 +18,7 @@ import InvoiceTemplate4 from './InvoiceTemplate4.vue'
 import InvoiceTemplate5 from './InvoiceTemplate5.vue'
 import InvoiceTemplate6 from './InvoiceTemplate6.vue'
 import PaymentReminderModal from './PaymentReminderModal.vue'
+import PresentQrModal from './PresentQrModal.vue'
 import StripeTrustBadge from './StripeTrustBadge.vue'
 
 const route = useRoute()
@@ -48,6 +49,7 @@ const smsLogs = ref([])
 const smsConsentAttested = ref(false)
 const sampleSentModal = ref(false)
 const isClearingSample = ref(false)
+const presentQrModalOpen = ref(false)
 const stripeStatusLoaded = ref(false)
 let stripeStatusRequested = false
 
@@ -182,8 +184,23 @@ const showStripeQrNotice = computed(() => {
   )
 })
 
+const effectiveChargesEnabled = computed(() => {
+  return stripeStatusLoaded.value
+    ? Boolean(connectStatus.value.chargesEnabled)
+    : Boolean(userProfile.value?.chargesEnabled)
+})
+
 const handleDirectStripeConnect = () => {
   createConnectAccount(route.fullPath)
+}
+
+const handleInvoicePaidLive = (payload = {}) => {
+  if (invoice.value) {
+    invoice.value.status = 'paid'
+    invoice.value.paidAt = payload.paidAt || new Date()
+  }
+  snackbarText.value = 'Payment received! Invoice marked as Paid.'
+  snackbar.value = true
 }
 
 const isFreePlan = computed(() => userProfile.value?.subscriptionStatus === 'free')
@@ -1162,6 +1179,18 @@ const handleReminderSent = (payload) => {
             >
               Send via SMS
             </v-btn>
+
+            <!-- Present Scan-to-Pay QR Code (Unpaid Invoices Only) -->
+            <v-btn
+              v-if="safeInvoice.status === 'Pending' || safeInvoice.status === 'Overdue'"
+              @click="presentQrModalOpen = true"
+              color="#0284c7"
+              large
+              class="text-white font-weight-bold show-qr-btn"
+              prepend-icon="mdi-qrcode-scan"
+            >
+              Show QR to Pay
+            </v-btn>
           </div>
         </div>
       </header>
@@ -1471,6 +1500,18 @@ const handleReminderSent = (payload) => {
       :invoice="safeInvoice"
       :settings="settings"
       @sent="handleReminderSent"
+    />
+
+    <!-- In-Person "Show QR to Pay" Mobile Terminal Modal -->
+    <PresentQrModal
+      v-model="presentQrModalOpen"
+      :invoice="safeInvoice"
+      :settings="settings"
+      :chargesEnabled="effectiveChargesEnabled"
+      :stripeConnectState="stripeConnectState"
+      :stripeConnectLoading="stripeConnectLoading"
+      @connect-stripe="handleDirectStripeConnect"
+      @invoice-paid="handleInvoicePaidLive"
     />
   </div>
 </template>

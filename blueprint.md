@@ -3209,3 +3209,18 @@ Eliminate confusion when an authenticated user views or creates a real invoice w
   - Updated `generatePDF` to strip `[data-html2canvas-ignore="true"], .no-print` elements from the cloned PDF DOM before layout measurement and rendering, guaranteeing owner-only hints and QR placeholders never appear in or affect pagination of downloaded/emailed PDFs.
 - **[MODIFY] `src/composables/useStripeConnect.js`** — Synced `userProfile.value.chargesEnabled = false` when an invalid/revoked Stripe account error is detected.
 - **[MODIFY] `src/components/InvoiceEditor.vue` & `src/components/Dashboard.vue`** — Updated existing Stripe Connect banners to explicitly inform users that on-invoice Scan-to-Pay QR codes are hidden until Stripe is connected & verified (differentiating Not Connected vs Pending Verification), and wired `userProfile` + `QrSetupPlaceholder` props into the `InvoiceEditor` live preview modal.
+
+
+
+## In-Person "Show QR to Pay" Mobile Payment Terminal Modal (v136)
+
+### Purpose
+Enable business owners and field contractors to collect on-site payments directly from their phone without any card reader hardware—mirroring our social campaign workflow. Tapping **"Show QR to Pay"** on any unpaid invoice (`Pending` or `Overdue`) turns the phone into a high-contrast, full-screen Scan-to-Pay customer terminal with live real-time payment confirmation.
+
+### Key Changes
+- **[NEW] `src/components/PresentQrModal.vue`** — Dedicated customer-facing QR presentation modal (`fullscreen` on mobile `<= 600px`, centered glassmorphic card on desktop) powered by our internal client-side `useQrCode` generator (`480×480` PNG data URL with owner logo baked in):
+  - **Active Terminal State (`chargesEnabled === true`):** Displays business logo/name, invoice #, large hero **Amount Due**, pure white high-contrast QR card (`margin: 2`), accepted payment method pills (`Apple Pay`, `Google Pay`, `Card`, `ACH`), a live pulsing `"Waiting for payment…"` status indicator, and a **"Copy Payment Link"** fallback button.
+  - **Real-Time Payment Confirmation (`onSnapshot`):** Subscribes to `invoices/{invoiceId}` while open and automatically flips to a celebratory emerald **"Payment Received!"** screen the instant the customer completes Stripe checkout, syncing `invoice.status = 'paid'` back to `InvoiceView.vue`.
+  - **Screen Wake Lock (`navigator.wakeLock`):** Keeps the phone screen awake while the customer scans (with automatic re-acquisition on `visibilitychange` and clean release on payment/close/unmount).
+  - **Unconnected / Pending / Disconnected Stripe State:** Displays a focused onboarding screen with `<StripeTrustBadge>` and a 1-click **Connect / Finish / Reconnect Stripe** button that returns directly to the invoice upon completion.
+- **[MODIFY] `src/components/InvoiceView.vue`** — Added the **"Show QR to Pay"** button (`mdi-qrcode-scan`) alongside **Send Email** and **Send via SMS** for unpaid (`Pending` / `Overdue`) invoices, wired `PresentQrModal`, and handled live `@invoice-paid` status updates.
