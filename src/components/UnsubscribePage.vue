@@ -82,7 +82,7 @@ onMounted(async () => {
   <div class="unsubscribe-wrapper">
     <div class="unsubscribe-card">
       <div class="brand-header">
-        <img src="/Logo.png" alt="ScanGo Invoice" class="brand-logo" />
+        <img src="/logo-icon.svg" alt="ScanGo Invoice" class="brand-logo" />
         <h2>Notification Preferences</h2>
       </div>
 

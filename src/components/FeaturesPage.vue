@@ -88,7 +88,7 @@
                     crossorigin="anonymous"
                   />
                   <img
-                    src="/Logo.webp"
+                    src="/logo-icon.svg"
                     alt="ScanGo Logo"
                     class="qr-logo-overlay"
                     loading="lazy"

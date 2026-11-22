@@ -3159,3 +3159,18 @@ Humanize ScanGo Invoice with a personal founder introduction email from Curtis (
 - Support targeting all existing users by default (`!data.founderIntroEmailSentAt`), with optional `--days-min=<n>` and `--days-max=<n>` filters for future automated cohort runs.
 - Support `--dry-run`, `--limit=<n>` (for batch pilots), `--to=<email>`, `--name=<name>`, `--from=<sender>`, `--subject=<subject>`, `--inline-cid`, `--force`, and interactive candidate exclusion/confirmation.
 - Send both a clean, personal-style HTML email (featuring `https://scangoinvoice.com/curtis-london.jpg` and Trafalgar Square caption) and a plain-text fallback via Resend, recording `founderIntroEmailSentAt` on each recipient's Firestore `users` document.
+
+
+
+## Brand Logo & Favicon Vector Refresh (v133)
+
+### Purpose
+Upgrade the ScanGo Invoice brand mark to a crisp, scalable SVG identity featuring viewfinder/scanner corner brackets around the split blue-and-emerald lightning circle, with refined bracket stroke weights, higher emerald contrast for light/dark surfaces, a bolder simplified SVG favicon for 16px–32px tabs, and light/dark horizontal wordmark lockups.
+
+### Changes
+- **[NEW] `public/logo-icon.svg`** — Primary vector icon mark (`128x128` viewBox) with thickened rounded scanner brackets, tighter circle-to-bracket proportion, deeper emerald gradient contrast, and a cleanly contained white lightning bolt.
+- **[NEW] `public/logo-favicon.svg`** — Simplified, bolder favicon mark (`64x64` viewBox) tuned for `16px–32px` legibility across light and dark browser tabs.
+- **[NEW] `public/logo-lockup.svg` & `public/logo-lockup-dark.svg`** — Horizontal icon + wordmark lockups for light and dark surfaces with sturdier Regular weight on `Invoice`.
+- **[MODIFY] `public/Logo.png`, `public/Logo.webp`, `public/Logo_fav.png`** — Re-exported crisp transparent raster assets (`512×512` PNG/WebP from `logo-icon.svg`, `192×192` PNG from `logo-favicon.svg`) via Sharp so JSON-LD structured data, blog avatars, default invoice previews, legacy favicons, and email clients render the updated mark cleanly.
+- **[MODIFY] `src/components/Logo.vue`, `index.html`, `src/components/LandingPage.vue`, `src/components/FeaturesPage.vue`, `src/components/UnsubscribePage.vue`** — Wired `/logo-icon.svg` and `/logo-favicon.svg` (preserving `/Logo_fav.png` as alternate fallback and existing `/Logo.png` user-default checks).
+- **[MODIFY] `functions/welcomeEmail.js`, `functions/inviteEmail.js`, `functions/weeklyReport.js`, `functions/previewReport.js`** — Added email-safe table-based ScanGo Invoice brand headers featuring `https://scangoinvoice.com/Logo.png`.

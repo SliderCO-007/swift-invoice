@@ -175,13 +175,20 @@ const buildWeeklyReportEmail = ({
 
   const emailHtml = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #111d2f; color: #ffffff; padding: 36px 28px; border-radius: 12px; border: 1px solid #1e293b;">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
-        <div>
-          <h1 style="color: #60a5fa; margin: 0; font-size: 22px; font-weight: 700;">Weekly Invoice Report 📊</h1>
-          <p style="color: #94a3b8; font-size: 13px; margin: 4px 0 0 0;">ScanGo Invoice Weekly Financial Pulse</p>
-        </div>
-        ${isSubscribed ? '<span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">⭐ PRO SUBSCRIBER</span>' : ''}
-      </div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
+        <tr>
+          <td style="vertical-align: middle; width: 46px; padding-right: 12px;">
+            <a href="https://scangoinvoice.com/dashboard" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+              <img src="https://scangoinvoice.com/Logo.png" alt="ScanGo Invoice" width="38" height="38" style="display: block; width: 38px; height: 38px; border: 0;" />
+            </a>
+          </td>
+          <td style="vertical-align: middle;">
+            <h1 style="color: #60a5fa; margin: 0; font-size: 21px; font-weight: 700;">Weekly Invoice Report 📊</h1>
+            <p style="color: #94a3b8; font-size: 13px; margin: 4px 0 0 0;">ScanGo Invoice Weekly Financial Pulse</p>
+          </td>
+          ${isSubscribed ? '<td align="right" style="vertical-align: middle;"><span style="background: rgba(34, 197, 94, 0.2); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap;">⭐ PRO SUBSCRIBER</span></td>' : ''}
+        </tr>
+      </table>
 
       <p style="font-size: 15px; line-height: 1.6; color: #e2e8f0; margin-bottom: 8px;">
         Hi ${userName},

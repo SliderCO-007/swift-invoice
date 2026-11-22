@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="ScanGo Invoice Logo">
+  <defs>
+    <linearGradient id="sg-blue" x1="18" y1="18" x2="64" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="52%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0066F5" />
+    </linearGradient>
+    <linearGradient id="sg-green" x1="64" y1="22" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="50%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="sg-bracket-tl" x1="9" y1="9" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <linearGradient id="sg-bracket-bl" x1="9" y1="96" x2="32" y2="119" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0EA5E9" />
+      <stop offset="100%" stop-color="#0070F3" />
+    </linearGradient>
+    <linearGradient id="sg-bracket-tr" x1="96" y1="9" x2="119" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+    <linearGradient id="sg-bracket-br" x1="96" y1="96" x2="119" y2="119" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <clipPath id="sg-circle-clip">
+      <circle cx="64" cy="64" r="47" />
+    </clipPath>
+  </defs>
+
+  <!-- Viewfinder / Scanner Corner Brackets -->
+  <g stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 30V17C9 12.5817 12.5817 9 17 9H30" stroke="url(#sg-bracket-tl)" />
+    <path d="M98 9H111C115.418 9 119 12.5817 119 17V30" stroke="url(#sg-bracket-tr)" />
+    <path d="M9 98V111C9 115.418 12.5817 119 17 119H30" stroke="url(#sg-bracket-bl)" />
+    <path d="M98 119H111C115.418 119 119 115.418 119 111V98" stroke="url(#sg-bracket-br)" />
+  </g>
+
+  <!-- Split Circle + Contained Lightning Bolt -->
+  <g clip-path="url(#sg-circle-clip)">
+    <!-- Bottom-right Emerald Half -->
+    <circle cx="64" cy="64" r="47" fill="url(#sg-green)" />
+    <!-- Top-left Blue Half -->
+    <polygon points="0,0 104,0 89,19 39,109 24,128 0,128" fill="url(#sg-blue)" />
+    <!-- Crisp White Lightning Bolt -->
+    <polygon points="89,19 69,60 91,60 39,109 59,68 37,68" fill="#FFFFFF" />
+  </g>
+</svg>

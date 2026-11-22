@@ -7,7 +7,7 @@
             <div class="hero-content">
               <div class="d-sm-none mb-8 d-flex align-center justify-center">
                 <img
-                  src="/Logo.webp"
+                  src="/logo-icon.svg"
                   alt="ScanGo Logo"
                   width="44"
                   height="44"

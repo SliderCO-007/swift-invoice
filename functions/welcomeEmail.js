@@ -31,7 +31,21 @@ exports.sendWelcomeEmail = onDocumentCreated({ document: "users/{userId}" }, asy
             subject = "Welcome to the team! 🚀";
             htmlContent = `
                 <div style="font-family: 'Inter', Helvetica, sans-serif; max-width: 600px; margin: 0 auto; background-color: #111d2f; color: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #1e293b;">
-                    <h1 style="color: #60a5fa; margin-bottom: 24px;">Welcome to the Team! 🚀</h1>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
+                        <tr>
+                            <td style="vertical-align: middle; width: 44px; padding-right: 12px;">
+                                <a href="https://scangoinvoice.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                                    <img src="https://scangoinvoice.com/Logo.png" alt="ScanGo Invoice" width="36" height="36" style="display: block; width: 36px; height: 36px; border: 0;" />
+                                </a>
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <a href="https://scangoinvoice.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: -0.3px;">
+                                    <span style="color: #ffffff;">Scan</span><span style="color: #38bdf8;">Go</span> <span style="color: #cbd5e1; font-weight: 500;">Invoice</span>
+                                </a>
+                            </td>
+                        </tr>
+                    </table>
+                    <h1 style="color: #60a5fa; margin-top: 0; margin-bottom: 24px;">Welcome to the Team! 🚀</h1>
                     <p style="font-size: 16px; line-height: 1.6; color: #e2e8f0;">
                         Hi ${userName},
                     </p>
@@ -70,7 +84,21 @@ exports.sendWelcomeEmail = onDocumentCreated({ document: "users/{userId}" }, asy
         } else {
             htmlContent = `
                 <div style="font-family: 'Inter', Helvetica, sans-serif; max-width: 600px; margin: 0 auto; background-color: #111d2f; color: #ffffff; padding: 40px; border-radius: 12px; border: 1px solid #1e293b;">
-                    <h1 style="color: #60a5fa; margin-bottom: 24px;">Welcome to ScanGo Invoice! 🚀</h1>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
+                        <tr>
+                            <td style="vertical-align: middle; width: 44px; padding-right: 12px;">
+                                <a href="https://scangoinvoice.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+                                    <img src="https://scangoinvoice.com/Logo.png" alt="ScanGo Invoice" width="36" height="36" style="display: block; width: 36px; height: 36px; border: 0;" />
+                                </a>
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <a href="https://scangoinvoice.com" target="_blank" rel="noopener noreferrer" style="text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: -0.3px;">
+                                    <span style="color: #ffffff;">Scan</span><span style="color: #38bdf8;">Go</span> <span style="color: #cbd5e1; font-weight: 500;">Invoice</span>
+                                </a>
+                            </td>
+                        </tr>
+                    </table>
+                    <h1 style="color: #60a5fa; margin-top: 0; margin-bottom: 24px;">Welcome to ScanGo Invoice! 🚀</h1>
                     <p style="font-size: 16px; line-height: 1.6; color: #e2e8f0;">
                         Hi ${userName},
                     </p>

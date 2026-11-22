@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="ScanGo Invoice Favicon">
+  <defs>
+    <linearGradient id="fav-blue" x1="8" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#0062E6" />
+    </linearGradient>
+    <linearGradient id="fav-green" x1="32" y1="10" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2DD4BF" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <clipPath id="fav-circle-clip">
+      <circle cx="32" cy="32" r="24" />
+    </clipPath>
+  </defs>
+
+  <!-- Bolder Scanner Brackets for 16px-32px Legibility -->
+  <g stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 16V9C4 6.23858 6.23858 4 9 4H16" stroke="#0EA5E9" />
+    <path d="M48 4H55C57.7614 4 60 6.23858 60 9V16" stroke="#10B981" />
+    <path d="M4 48V55C4 57.7614 6.23858 60 9 60H16" stroke="#0070F3" />
+    <path d="M48 60H55C57.7614 60 60 57.7614 60 55V48" stroke="#059669" />
+  </g>
+
+  <!-- Split Circle + Bolder Lightning Bolt -->
+  <g clip-path="url(#fav-circle-clip)">
+    <circle cx="32" cy="32" r="24" fill="url(#fav-green)" />
+    <polygon points="0,0 54,0 45.5,8 18.5,56 10,64 0,64" fill="url(#fav-blue)" />
+    <polygon points="45.5,8 35.5,29.5 48,29.5 18.5,56 28.5,34.5 16,34.5" fill="#FFFFFF" />
+  </g>
+</svg>
