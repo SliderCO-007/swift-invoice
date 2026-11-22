@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { format, isValid, isBefore, startOfToday, differenceInCalendarDays } from 'date-fns'
 import jsPDF from 'jspdf'
@@ -10,6 +10,7 @@ import { db, functions } from '../composables/useFirebase.js'
 import { currentUser, userProfile } from '../composables/useAuth.js'
 import useInvoices from '../composables/useInvoices'
 import useUserSettings from '../composables/useUserSettings'
+import useStripeConnect from '../composables/useStripeConnect'
 import InvoiceTemplate from './InvoiceTemplate.vue'
 import InvoiceTemplate2 from './InvoiceTemplate2.vue'
 import InvoiceTemplate3 from './InvoiceTemplate3.vue'
@@ -17,11 +18,18 @@ import InvoiceTemplate4 from './InvoiceTemplate4.vue'
 import InvoiceTemplate5 from './InvoiceTemplate5.vue'
 import InvoiceTemplate6 from './InvoiceTemplate6.vue'
 import PaymentReminderModal from './PaymentReminderModal.vue'
+import StripeTrustBadge from './StripeTrustBadge.vue'
 
 const route = useRoute()
 const router = useRouter()
 const { getInvoice, updateInvoiceStatus, updateInvoice, deleteInvoice, sendInvoiceSms, getSmsLogs, loading, error } = useInvoices()
 const { settings, fetchUserSettings } = useUserSettings()
+const {
+  connectStatus,
+  fetchConnectStatus,
+  createConnectAccount,
+  loading: stripeConnectLoading,
+} = useStripeConnect()
 
 const invoice = ref(null)
 const invoicePaper = ref(null)
@@ -40,6 +48,8 @@ const smsLogs = ref([])
 const smsConsentAttested = ref(false)
 const sampleSentModal = ref(false)
 const isClearingSample = ref(false)
+const stripeStatusLoaded = ref(false)
+let stripeStatusRequested = false
 
 const isSampleInvoice = computed(() => {
   return !!(invoice.value?.isSample || route.query.sampleTest === 'true')
@@ -134,6 +144,48 @@ const isOwner = computed(() => {
   return invoice.value.userId === currentUser.value.uid
 })
 
+const syncStripeConnectStatus = async () => {
+  if (stripeStatusRequested || !isOwner.value) return
+  stripeStatusRequested = true
+  try {
+    await fetchConnectStatus()
+  } catch (err) {
+    console.warn('Could not refresh Stripe Connect status on invoice view:', err)
+  } finally {
+    stripeStatusLoaded.value = true
+  }
+}
+
+watch(
+  isOwner,
+  (owner) => {
+    if (owner) {
+      syncStripeConnectStatus()
+    }
+  },
+  { immediate: true }
+)
+
+const stripeConnectState = computed(() => {
+  if (connectStatus.value.invalidAccount) return 'invalid_account'
+  if (connectStatus.value.connected && !connectStatus.value.chargesEnabled) return 'pending_verification'
+  return 'not_connected'
+})
+
+const showStripeQrNotice = computed(() => {
+  return (
+    isOwner.value &&
+    !isSampleInvoice.value &&
+    stripeStatusLoaded.value &&
+    !connectStatus.value.chargesEnabled &&
+    !userProfile.value?.chargesEnabled
+  )
+})
+
+const handleDirectStripeConnect = () => {
+  createConnectAccount(route.fullPath)
+}
+
 const isFreePlan = computed(() => userProfile.value?.subscriptionStatus === 'free')
 
 const goBack = () => router.push('/dashboard')
@@ -223,6 +275,8 @@ const generatePDF = async (outputType = 'save') => {
     })
 
     const clone = originalEl.cloneNode(true)
+    // Remove owner-only preview hints/placeholders so they never appear or affect PDF pagination
+    clone.querySelectorAll('[data-html2canvas-ignore="true"], .no-print').forEach((el) => el.remove())
     iframeDoc.body.style.margin = '0'
     iframeDoc.body.style.backgroundColor = 'white'
     iframeDoc.body.appendChild(clone)
@@ -244,7 +298,31 @@ const generatePDF = async (outputType = 'save') => {
     })
 
     await document.fonts.ready
-    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    // Wait for all images inside the cloned iframe (including data-URI QR codes & logos) to load
+    const iframeImages = Array.from(iframeDoc.querySelectorAll('img'))
+    if (iframeImages.length > 0) {
+      await Promise.all(
+        iframeImages.map(
+          (img) =>
+            new Promise((resolve) => {
+              if (img.complete && img.naturalWidth > 0) {
+                resolve()
+                return
+              }
+              const timer = setTimeout(resolve, 2500)
+              const done = () => {
+                clearTimeout(timer)
+                resolve()
+              }
+              img.addEventListener('load', done, { once: true })
+              img.addEventListener('error', done, { once: true })
+            })
+        )
+      )
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 250))
 
     // Injected print & layout normalization styles for clean PDF output
     const pdfNormStyles = iframeDoc.createElement('style')
@@ -875,6 +953,95 @@ const handleReminderSent = (payload) => {
           </div>
         </div>
 
+        <!-- Stripe Payment Account Notice for Owner When QR Codes Are Inactive -->
+        <div
+          v-if="showStripeQrNotice"
+          class="stripe-qr-notice-banner no-print"
+          :class="{
+            'is-warning': stripeConnectState === 'pending_verification',
+            'is-error': stripeConnectState === 'invalid_account',
+          }"
+          data-html2canvas-ignore="true"
+        >
+          <div class="stripe-qr-notice-inner">
+            <div class="stripe-qr-notice-body">
+              <div class="stripe-qr-notice-header">
+                <div class="stripe-qr-notice-icon">
+                  <v-icon
+                    :color="
+                      stripeConnectState === 'invalid_account'
+                        ? '#f87171'
+                        : stripeConnectState === 'pending_verification'
+                          ? '#fbbf24'
+                          : '#818cf8'
+                    "
+                    size="22"
+                  >
+                    {{ stripeConnectState === 'invalid_account' ? 'mdi-alert-circle-outline' : 'mdi-qrcode-scan' }}
+                  </v-icon>
+                </div>
+                <div class="stripe-qr-notice-title-row">
+                  <span class="stripe-qr-notice-title">
+                    <template v-if="stripeConnectState === 'invalid_account'">
+                      Payment Account Disconnected — QR Codes Paused
+                    </template>
+                    <template v-else-if="stripeConnectState === 'pending_verification'">
+                      Finish Stripe Verification to Show QR Codes
+                    </template>
+                    <template v-else>
+                      Scan-to-Pay QR Code Not Active on This Invoice
+                    </template>
+                  </span>
+                  <span class="stripe-qr-notice-pill">
+                    <template v-if="stripeConnectState === 'invalid_account'">Action Required</template>
+                    <template v-else-if="stripeConnectState === 'pending_verification'">Verification Pending</template>
+                    <template v-else>Payment Account Required</template>
+                  </span>
+                </div>
+              </div>
+
+              <p class="stripe-qr-notice-desc">
+                <template v-if="stripeConnectState === 'invalid_account'">
+                  Your connected Stripe account appears to have been disabled or removed, so <strong>Scan-to-Pay QR codes are hidden</strong> on your invoices and PDFs. Reconnect Stripe to restore instant QR payments.
+                </template>
+                <template v-else-if="stripeConnectState === 'pending_verification'">
+                  Your Stripe account is connected, but charges aren't enabled yet—so <strong>on-invoice Scan-to-Pay QR codes are currently hidden</strong>. Complete your remaining Stripe verification steps to activate instant QR checkout:
+                </template>
+                <template v-else>
+                  Clients won't see a <strong>Scan-to-Pay QR code</strong> on this invoice or its PDF until your Stripe payment account is connected. Set up in 2 minutes to enable instant QR checkout and automatic "Paid" updates:
+                </template>
+              </p>
+
+              <StripeTrustBadge
+                v-if="stripeConnectState !== 'invalid_account'"
+                :company-name="safeInvoice.sender?.name || settings?.company?.name"
+              />
+            </div>
+
+            <div class="stripe-qr-notice-actions">
+              <v-btn
+                @click="handleDirectStripeConnect"
+                :loading="stripeConnectLoading"
+                :color="
+                  stripeConnectState === 'invalid_account'
+                    ? '#ef4444'
+                    : stripeConnectState === 'pending_verification'
+                      ? '#d97706'
+                      : '#635bff'
+                "
+                size="large"
+                variant="flat"
+                class="text-white text-none font-weight-bold rounded-lg elevation-3 stripe-qr-cta-btn"
+                prepend-icon="mdi-credit-card-outline"
+              >
+                <template v-if="stripeConnectState === 'invalid_account'">Reconnect Stripe Account</template>
+                <template v-else-if="stripeConnectState === 'pending_verification'">Finish Stripe Verification</template>
+                <template v-else>Connect Stripe to Enable QR Codes</template>
+              </v-btn>
+            </div>
+          </div>
+        </div>
+
         <div v-if="isOwner" class="header-controls-row">
           <div class="style-selector-container">
             <label class="style-option">
@@ -1031,6 +1198,10 @@ const handleReminderSent = (payload) => {
         :invoice="safeInvoice"
         :settings="settings"
         :userProfile="userProfile"
+        :showQrSetupHint="showStripeQrNotice"
+        :stripeConnectState="stripeConnectState"
+        :stripeConnectLoading="stripeConnectLoading"
+        @connect-stripe="handleDirectStripeConnect"
       />
       <InvoiceTemplate2
         v-else-if="safeInvoice.style === 'modern'"
@@ -1038,6 +1209,10 @@ const handleReminderSent = (payload) => {
         :invoice="safeInvoice"
         :settings="settings"
         :userProfile="userProfile"
+        :showQrSetupHint="showStripeQrNotice"
+        :stripeConnectState="stripeConnectState"
+        :stripeConnectLoading="stripeConnectLoading"
+        @connect-stripe="handleDirectStripeConnect"
       />
       <InvoiceTemplate3
         v-else-if="safeInvoice.style === 'corporate'"
@@ -1045,6 +1220,10 @@ const handleReminderSent = (payload) => {
         :invoice="safeInvoice"
         :settings="settings"
         :userProfile="userProfile"
+        :showQrSetupHint="showStripeQrNotice"
+        :stripeConnectState="stripeConnectState"
+        :stripeConnectLoading="stripeConnectLoading"
+        @connect-stripe="handleDirectStripeConnect"
       />
       <InvoiceTemplate4
         v-else-if="safeInvoice.style === 'solid'"
@@ -1052,6 +1231,10 @@ const handleReminderSent = (payload) => {
         :invoice="safeInvoice"
         :settings="settings"
         :userProfile="userProfile"
+        :showQrSetupHint="showStripeQrNotice"
+        :stripeConnectState="stripeConnectState"
+        :stripeConnectLoading="stripeConnectLoading"
+        @connect-stripe="handleDirectStripeConnect"
       />
       <InvoiceTemplate5
         v-else-if="safeInvoice.style === 'creative'"
@@ -1059,6 +1242,10 @@ const handleReminderSent = (payload) => {
         :invoice="safeInvoice"
         :settings="settings"
         :userProfile="userProfile"
+        :showQrSetupHint="showStripeQrNotice"
+        :stripeConnectState="stripeConnectState"
+        :stripeConnectLoading="stripeConnectLoading"
+        @connect-stripe="handleDirectStripeConnect"
       />
       <InvoiceTemplate6
         v-else-if="safeInvoice.style === 'tech'"
@@ -1066,6 +1253,10 @@ const handleReminderSent = (payload) => {
         :invoice="safeInvoice"
         :settings="settings"
         :userProfile="userProfile"
+        :showQrSetupHint="showStripeQrNotice"
+        :stripeConnectState="stripeConnectState"
+        :stripeConnectLoading="stripeConnectLoading"
+        @connect-stripe="handleDirectStripeConnect"
       />
     </div>
     <div v-else class="error-container">
@@ -1841,6 +2032,147 @@ const handleReminderSent = (payload) => {
   }
   .overdue-remind-cta-btn {
     width: 100%;
+  }
+}
+
+/* Stripe QR Code Notice Banner (Owner Only) */
+.stripe-qr-notice-banner {
+  background: linear-gradient(135deg, rgba(99, 91, 255, 0.16) 0%, rgba(56, 189, 248, 0.08) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.42);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 10px 30px rgba(99, 91, 255, 0.14);
+  backdrop-filter: blur(12px);
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.stripe-qr-notice-banner.is-warning {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(251, 191, 36, 0.07) 100%);
+  border-color: rgba(251, 191, 36, 0.45);
+  box-shadow: 0 10px 30px rgba(245, 158, 11, 0.12);
+}
+
+.stripe-qr-notice-banner.is-error {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(248, 113, 113, 0.07) 100%);
+  border-color: rgba(248, 113, 113, 0.45);
+  box-shadow: 0 10px 30px rgba(239, 68, 68, 0.14);
+}
+
+.stripe-qr-notice-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.stripe-qr-notice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.stripe-qr-notice-header {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.stripe-qr-notice-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(99, 91, 255, 0.2);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stripe-qr-notice-banner.is-warning .stripe-qr-notice-icon {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+.stripe-qr-notice-banner.is-error .stripe-qr-notice-icon {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+.stripe-qr-notice-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.stripe-qr-notice-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.stripe-qr-notice-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(99, 91, 255, 0.22);
+  color: #c7d2fe;
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.stripe-qr-notice-banner.is-warning .stripe-qr-notice-pill {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.stripe-qr-notice-banner.is-error .stripe-qr-notice-pill {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+.stripe-qr-notice-desc {
+  font-size: 0.9rem;
+  color: #e2e8f0;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.stripe-qr-notice-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.stripe-qr-cta-btn {
+  padding: 0 1.4rem !important;
+  min-height: 44px;
+  height: auto !important;
+  white-space: normal !important;
+}
+
+@media (max-width: 768px) {
+  .stripe-qr-notice-banner {
+    padding: 1rem;
+  }
+  .stripe-qr-notice-actions {
+    width: 100%;
+  }
+  .stripe-qr-cta-btn {
+    width: 100%;
+    padding: 10px 14px !important;
   }
 }
 </style>

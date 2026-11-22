@@ -538,15 +538,24 @@ onUnmounted(() => {
           <div class="stripe-tip-body">
             <div class="stripe-tip-header">
               <div class="tip-icon-bg">
-                <v-icon color="#635bff" size="22">mdi-credit-card-outline</v-icon>
+                <v-icon color="#635bff" size="22">mdi-qrcode-scan</v-icon>
               </div>
               <div class="stripe-tip-title-row">
-                <span class="font-weight-bold text-white text-subtitle-1">Accept Payments Online</span>
-                <span class="optional-pill text-caption">Optional</span>
+                <span class="font-weight-bold text-white text-subtitle-1">
+                  {{ connectStatus.connected ? 'Finish Stripe Verification for QR Codes' : 'Enable Scan-to-Pay QR Codes' }}
+                </span>
+                <span class="optional-pill text-caption">
+                  {{ connectStatus.connected ? 'Pending Verification' : 'QR Codes Hidden' }}
+                </span>
               </div>
             </div>
             <p class="text-body-2 text-grey-lighten-1 mb-3 mt-2 stripe-tip-desc">
-              You can create &amp; send invoices right now! Connect Stripe in 2 minutes when you're ready to collect instant online payments:
+              <template v-if="connectStatus.connected">
+                Your Stripe setup isn't finished yet, so <strong>Scan-to-Pay QR codes are hidden on your invoices and PDFs</strong> until verification is complete. Finish in Stripe to activate instant online payments:
+              </template>
+              <template v-else>
+                You can create &amp; send this invoice right now, but <strong>no Scan-to-Pay QR code will appear on the invoice or PDF</strong> until you connect a Stripe payment account. Set up in 2 minutes to unlock instant online payments:
+              </template>
             </p>
             <StripeTrustBadge :company-name="invoice.sender?.name || settings?.company?.name" />
           </div>
@@ -561,7 +570,7 @@ onUnmounted(() => {
               prepend-icon="mdi-credit-card-outline"
               class="text-none font-weight-bold rounded-lg px-4 stripe-connect-cta-btn"
             >
-              Connect with Stripe
+              {{ connectStatus.connected ? 'Finish Stripe Verification' : 'Connect Stripe for QR Codes' }}
             </v-btn>
             <v-btn
               icon="mdi-close"
@@ -823,12 +832,66 @@ onUnmounted(() => {
         </div>
 
         <div class="preview-content">
-          <InvoiceTemplate v-if="invoice.style === 'classic'" :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}" :settings="settings" />
-          <InvoiceTemplate2 v-else-if="invoice.style === 'modern'" :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}" :settings="settings" />
-          <InvoiceTemplate3 v-else-if="invoice.style === 'corporate'" :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}" :settings="settings" />
-          <InvoiceTemplate4 v-else-if="invoice.style === 'solid'" :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}" :settings="settings" />
-          <InvoiceTemplate5 v-else-if="invoice.style === 'creative'" :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}" :settings="settings" />
-          <InvoiceTemplate6 v-else-if="invoice.style === 'tech'" :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}" :settings="settings" />
+          <InvoiceTemplate
+            v-if="invoice.style === 'classic'"
+            :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}"
+            :settings="settings"
+            :userProfile="userProfile"
+            :showQrSetupHint="Boolean(user && !connectStatus.chargesEnabled && stripeStatusHaveLoaded && !invoice.isSample)"
+            :stripeConnectState="connectStatus.invalidAccount ? 'invalid_account' : (connectStatus.connected ? 'pending_verification' : 'not_connected')"
+            :stripeConnectLoading="stripeConnectLoading"
+            @connect-stripe="handleDirectStripeConnect"
+          />
+          <InvoiceTemplate2
+            v-else-if="invoice.style === 'modern'"
+            :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}"
+            :settings="settings"
+            :userProfile="userProfile"
+            :showQrSetupHint="Boolean(user && !connectStatus.chargesEnabled && stripeStatusHaveLoaded && !invoice.isSample)"
+            :stripeConnectState="connectStatus.invalidAccount ? 'invalid_account' : (connectStatus.connected ? 'pending_verification' : 'not_connected')"
+            :stripeConnectLoading="stripeConnectLoading"
+            @connect-stripe="handleDirectStripeConnect"
+          />
+          <InvoiceTemplate3
+            v-else-if="invoice.style === 'corporate'"
+            :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}"
+            :settings="settings"
+            :userProfile="userProfile"
+            :showQrSetupHint="Boolean(user && !connectStatus.chargesEnabled && stripeStatusHaveLoaded && !invoice.isSample)"
+            :stripeConnectState="connectStatus.invalidAccount ? 'invalid_account' : (connectStatus.connected ? 'pending_verification' : 'not_connected')"
+            :stripeConnectLoading="stripeConnectLoading"
+            @connect-stripe="handleDirectStripeConnect"
+          />
+          <InvoiceTemplate4
+            v-else-if="invoice.style === 'solid'"
+            :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}"
+            :settings="settings"
+            :userProfile="userProfile"
+            :showQrSetupHint="Boolean(user && !connectStatus.chargesEnabled && stripeStatusHaveLoaded && !invoice.isSample)"
+            :stripeConnectState="connectStatus.invalidAccount ? 'invalid_account' : (connectStatus.connected ? 'pending_verification' : 'not_connected')"
+            :stripeConnectLoading="stripeConnectLoading"
+            @connect-stripe="handleDirectStripeConnect"
+          />
+          <InvoiceTemplate5
+            v-else-if="invoice.style === 'creative'"
+            :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}"
+            :settings="settings"
+            :userProfile="userProfile"
+            :showQrSetupHint="Boolean(user && !connectStatus.chargesEnabled && stripeStatusHaveLoaded && !invoice.isSample)"
+            :stripeConnectState="connectStatus.invalidAccount ? 'invalid_account' : (connectStatus.connected ? 'pending_verification' : 'not_connected')"
+            :stripeConnectLoading="stripeConnectLoading"
+            @connect-stripe="handleDirectStripeConnect"
+          />
+          <InvoiceTemplate6
+            v-else-if="invoice.style === 'tech'"
+            :invoice="{...invoice, status: previewStatus, invoiceNumber: invoice.invoiceNumber || '000001', subtotal, discountAmount, taxAmount, total}"
+            :settings="settings"
+            :userProfile="userProfile"
+            :showQrSetupHint="Boolean(user && !connectStatus.chargesEnabled && stripeStatusHaveLoaded && !invoice.isSample)"
+            :stripeConnectState="connectStatus.invalidAccount ? 'invalid_account' : (connectStatus.connected ? 'pending_verification' : 'not_connected')"
+            :stripeConnectLoading="stripeConnectLoading"
+            @connect-stripe="handleDirectStripeConnect"
+          />
         </div>
       </v-card>
     </v-dialog>

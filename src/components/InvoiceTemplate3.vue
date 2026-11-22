@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { format, isValid } from 'date-fns'
+import { useQrCode } from '../composables/useQrCode'
+import QrSetupPlaceholder from './QrSetupPlaceholder.vue'
 
 const props = defineProps({
   invoice: {
@@ -14,8 +16,22 @@ const props = defineProps({
   userProfile: {
     type: Object,
     default: null,
-  }
+  },
+  showQrSetupHint: {
+    type: Boolean,
+    default: false,
+  },
+  stripeConnectState: {
+    type: String,
+    default: 'not_connected',
+  },
+  stripeConnectLoading: {
+    type: Boolean,
+    default: false,
+  },
 })
+
+defineEmits(['connect-stripe'])
 
 const subtotal = computed(() => props.invoice.subtotal || 0)
 const discountAmount = computed(() => props.invoice.discountAmount || 0)
@@ -31,14 +47,17 @@ const paymentUrl = computed(() => {
   return null
 })
 
-const paymentQrImageUrl = computed(() => {
-  if (props.userProfile?.chargesEnabled && props.invoice?.id) {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&ecc=H&data=${encodeURIComponent(paymentUrl.value)}`
-  } else if (props.invoice?.isSample && paymentUrl.value) {
-    return `https://api.qrserver.com/v1/create-qr-code/?size=150x150&ecc=H&data=${encodeURIComponent(paymentUrl.value)}`
+const qrLogoUrl = computed(() => {
+  if (props.userProfile?.chargesEnabled) {
+    return props.settings?.company?.logoUrl || null
+  }
+  if (props.invoice?.isSample) {
+    return props.settings?.company?.logoUrl || '/logo-icon.svg'
   }
   return null
 })
+
+const { qrDataUrl: paymentQrImageUrl } = useQrCode(paymentUrl, qrLogoUrl, { size: 300 })
 
 
 const formatDate = (date) => {
@@ -162,12 +181,17 @@ const formatCurrency = (value) => {
           >
             <a :href="paymentUrl" target="_blank" rel="noopener noreferrer" class="payment-link" style="text-decoration: none; color: inherit; display: inline-block;">
               <h3>{{ userProfile?.chargesEnabled ? 'Scan or click to pay Online Securely' : 'Sample QR — Scan or click to see how it works' }}</h3>
-              <div style="position: relative; display: inline-block;">
-                <img :src="paymentQrImageUrl" alt="Pay via Stripe" class="qr-code" crossorigin="anonymous" style="display: block;" />
-                <img v-if="userProfile?.chargesEnabled && settings?.company?.logoUrl" :src="settings.company.logoUrl" crossorigin="anonymous" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28%; height: 28%; object-fit: contain; background: white; border-radius: 4px; padding: 2px;" />
+              <div style="display: inline-block;">
+                <img :src="paymentQrImageUrl" alt="Pay via Stripe" class="qr-code" style="display: block;" />
               </div>
             </a>
           </div>
+          <QrSetupPlaceholder
+            v-else-if="showQrSetupHint"
+            :status="stripeConnectState"
+            :loading="stripeConnectLoading"
+            @connect-stripe="$emit('connect-stripe')"
+          />
         </div>
 
         <div class="totals-section">
@@ -462,6 +486,8 @@ const formatCurrency = (value) => {
 }
 
 .qr-code {
+  width: 130px;
+  height: 130px;
   max-width: 130px;
   border: 2px solid #e9ecef;
   padding: 0.5rem;

@@ -3174,3 +3174,38 @@ Upgrade the ScanGo Invoice brand mark to a crisp, scalable SVG identity featurin
 - **[MODIFY] `public/Logo.png`, `public/Logo.webp`, `public/Logo_fav.png`** — Re-exported crisp transparent raster assets (`512×512` PNG/WebP from `logo-icon.svg`, `192×192` PNG from `logo-favicon.svg`) via Sharp so JSON-LD structured data, blog avatars, default invoice previews, legacy favicons, and email clients render the updated mark cleanly.
 - **[MODIFY] `src/components/Logo.vue`, `index.html`, `src/components/LandingPage.vue`, `src/components/FeaturesPage.vue`, `src/components/UnsubscribePage.vue`** — Wired `/logo-icon.svg` and `/logo-favicon.svg` (preserving `/Logo_fav.png` as alternate fallback and existing `/Logo.png` user-default checks).
 - **[MODIFY] `functions/welcomeEmail.js`, `functions/inviteEmail.js`, `functions/weeklyReport.js`, `functions/previewReport.js`** — Added email-safe table-based ScanGo Invoice brand headers featuring `https://scangoinvoice.com/Logo.png`.
+
+
+
+## Client-Side Internal Branded QR Code Generator (v134)
+
+### Purpose
+Eliminate the external third-party dependency on `api.qrserver.com` across all 6 invoice templates and the Features page by generating high-resolution, logo-composited payment QR codes completely client-side. Ensure instant rendering on mobile devices, zero external network/CORS failures, clean logo embedding with Error Correction Level `H`, and deterministic image loading during `html2canvas` PDF exports.
+
+### Key Changes
+- **[MODIFY] `package.json`** — Added `qrcode` dependency to the frontend bundle.
+- **[NEW] `src/composables/useQrCode.js`** — Created reusable client-side QR code generator (`generateQrDataUrl` + reactive `useQrCode` composable):
+  - Renders `300x300` PNG QR codes (`errorCorrectionLevel: 'H'`, `margin: 1`) directly onto an offscreen HTML `<canvas>`.
+  - Composites the owner's `settings.company.logoUrl` (or `/logo-icon.svg` fallback for sample/demo QR codes) inside a centered rounded white backing plate sized to ≤25% of the QR dimension, preserving aspect ratio and high scannability.
+  - Handles CORS-safe logo loading with timeout and automatic fallback to a clean un-logoed QR code if a logo fails to load.
+  - Includes an in-memory LRU-style cache (up to 60 entries) so switching between the 6 invoice templates is instantaneous with zero flicker.
+- **[MODIFY] `src/components/InvoiceTemplate.vue` – `InvoiceTemplate6.vue`** — Replaced `api.qrserver.com` URLs and CSS-overlaid second `<img>` tags with `useQrCode(paymentUrl, qrLogoUrl, { size: 300 })`, rendering a single crisp data-URI QR image with explicit square dimensions.
+- **[MODIFY] `src/components/FeaturesPage.vue`** — Replaced the `api.qrserver.com` demo QR image and `.qr-logo-overlay` with `useQrCode('https://scangoinvoice.com/pay/demo', '/logo-icon.svg', { size: 360 })`.
+- **[MODIFY] `src/components/InvoiceView.vue`** — Updated `generatePDF` to explicitly await `load`/`error` completion for all `<img>` elements inside the cloned PDF iframe (with a 2.5s safety timeout) before invoking `html2canvas`.
+
+
+
+## Payment Account Required UX for On-Invoice QR Codes (v135)
+
+### Purpose
+Eliminate confusion when an authenticated user views or creates a real invoice without an active Stripe payment account (`chargesEnabled !== true`) and sees no QR code. Clearly communicate across the Invoice View, Invoice Preview QR slot, Invoice Editor, and Dashboard that Scan-to-Pay QR codes require a connected and verified Stripe payment account, while keeping downloaded/emailed PDFs and client-facing views completely clean.
+
+### Key Changes
+- **[NEW] `src/components/QrSetupPlaceholder.vue`** — Reusable, owner-only, non-printable dashed placeholder (`no-print` + `data-html2canvas-ignore="true"`) rendered right inside the QR slot of all 6 invoice templates when `!chargesEnabled` and not a sample invoice. Displays state-aware messaging (`not_connected`, `pending_verification`, `invalid_account`), a 1-click **Connect / Finish / Reconnect Stripe** CTA, and an explicit note that it is hidden from PDFs and clients.
+- **[MODIFY] `src/components/InvoiceTemplate.vue` – `InvoiceTemplate6.vue`** — Added `showQrSetupHint`, `stripeConnectState`, and `stripeConnectLoading` props + `connect-stripe` emit, rendering `<QrSetupPlaceholder>` inside the QR slot whenever an unconnected owner previews a real invoice.
+- **[MODIFY] `src/components/InvoiceView.vue`**:
+  - Wired `useStripeConnect` and automatically invokes `fetchConnectStatus()` when the invoice owner mounts/loads the page so `chargesEnabled` and `connectStatus` are always fresh (including immediately upon returning from Stripe Express onboarding via `route.fullPath`).
+  - Added a mobile-responsive, owner-only glassmorphic **Stripe QR Code Notice Banner** (`no-print`, `data-html2canvas-ignore="true"`) above the invoice with `<StripeTrustBadge>` and 1-click Stripe onboarding for all 3 states (`not_connected`, `pending_verification`, `invalid_account`).
+  - Updated `generatePDF` to strip `[data-html2canvas-ignore="true"], .no-print` elements from the cloned PDF DOM before layout measurement and rendering, guaranteeing owner-only hints and QR placeholders never appear in or affect pagination of downloaded/emailed PDFs.
+- **[MODIFY] `src/composables/useStripeConnect.js`** — Synced `userProfile.value.chargesEnabled = false` when an invalid/revoked Stripe account error is detected.
+- **[MODIFY] `src/components/InvoiceEditor.vue` & `src/components/Dashboard.vue`** — Updated existing Stripe Connect banners to explicitly inform users that on-invoice Scan-to-Pay QR codes are hidden until Stripe is connected & verified (differentiating Not Connected vs Pending Verification), and wired `userProfile` + `QrSetupPlaceholder` props into the `InvoiceEditor` live preview modal.

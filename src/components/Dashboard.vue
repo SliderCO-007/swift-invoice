@@ -299,10 +299,17 @@ const totalOverdueRevenue = computed(() => {
           <div class="banner-text-wrapper">
             <div class="banner-text">
               <div class="banner-header-row">
-                <v-icon color="#635bff" class="banner-icon mr-2">mdi-credit-card-outline</v-icon>
-                <span class="banner-title">Online Payments Not Connected</span>
+                <v-icon color="#635bff" class="banner-icon mr-2">mdi-qrcode-scan</v-icon>
+                <span class="banner-title">{{ connectStatus.connected ? 'Finish Stripe Setup to Enable QR Codes' : 'Payment Account Not Connected — QR Codes Hidden' }}</span>
               </div>
-              <p class="banner-desc mb-3">Enable 1-tap client checkout and automatic "Paid" invoice updates in about 2 minutes:</p>
+              <p class="banner-desc mb-3">
+                <template v-if="connectStatus.connected">
+                  Your Stripe account is still pending verification, so <strong>Scan-to-Pay QR codes are currently hidden</strong> on your invoices and PDFs. Finish verification to start accepting instant payments:
+                </template>
+                <template v-else>
+                  On-invoice <strong>Scan-to-Pay QR codes are hidden</strong> until you connect a Stripe payment account. Connect in about 2 minutes to unlock 1-tap QR checkout and automatic "Paid" invoice updates:
+                </template>
+              </p>
               <StripeTrustBadge :company-name="settings?.company?.name" />
             </div>
           </div>
@@ -314,7 +321,7 @@ const totalOverdueRevenue = computed(() => {
             prepend-icon="mdi-credit-card-outline"
             class="connect-btn-banner text-none font-weight-bold"
           >
-            Connect with Stripe
+            {{ connectStatus.connected ? 'Finish Stripe Verification' : 'Connect Stripe to Enable QR Codes' }}
           </v-btn>
         </div>
       </div>
@@ -328,8 +335,8 @@ const totalOverdueRevenue = computed(() => {
           <div class="banner-text-wrapper">
             <v-icon color="#ff5252" class="banner-icon mr-3">mdi-alert-circle-outline</v-icon>
             <div class="banner-text">
-              <span class="banner-title text-red">Stripe Payment Account Issue</span>
-              <p class="banner-desc">There is an issue with your connected Stripe payment account. It appears to have been deleted or disabled in Stripe. Please contact support at <a href="mailto:support@scangoinvoice.com" class="support-link">support@scangoinvoice.com</a> or reconnect your account.</p>
+              <span class="banner-title text-red">Stripe Payment Account Issue — QR Codes Paused</span>
+              <p class="banner-desc">There is an issue with your connected Stripe payment account (deleted or disabled in Stripe), so <strong>Scan-to-Pay QR codes are currently hidden</strong> on your invoices. Please contact support at <a href="mailto:support@scangoinvoice.com" class="support-link">support@scangoinvoice.com</a> or reconnect your account.</p>
             </div>
           </div>
           <v-btn 

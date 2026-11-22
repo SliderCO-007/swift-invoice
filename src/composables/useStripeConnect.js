@@ -40,6 +40,9 @@ export default function useStripeConnect() {
         connectStatus.value.invalidAccount = true;
         connectStatus.value.connected = false;
         connectStatus.value.chargesEnabled = false;
+        if (userProfile.value) {
+          userProfile.value.chargesEnabled = false;
+        }
       } else {
         error.value = err.message;
       }

@@ -82,18 +82,10 @@
               <div class="mockup-card qr-mockup">
                 <div class="qr-wrapper">
                   <img
-                    src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&ecc=H&data=https%3A%2F%2Fscangoinvoice.com%2Fpay%2Fdemo"
+                    v-if="demoQrDataUrl"
+                    :src="demoQrDataUrl"
                     alt="Scan to see a demo payment page"
                     class="qr-img"
-                    crossorigin="anonymous"
-                  />
-                  <img
-                    src="/logo-icon.svg"
-                    alt="ScanGo Logo"
-                    class="qr-logo-overlay"
-                    loading="lazy"
-                    width="44"
-                    height="44"
                   />
                 </div>
                 <p class="qr-caption">Scan to see a live demo</p>
@@ -245,7 +237,12 @@
 
 <script setup>
 import { useMeta } from '../composables/useMeta';
+import { useQrCode } from '../composables/useQrCode';
 import Trustpilot from './TrustpilotWidget.vue';
+
+const { qrDataUrl: demoQrDataUrl } = useQrCode('https://scangoinvoice.com/pay/demo', '/logo-icon.svg', {
+  size: 360,
+});
 
 useMeta(
   'Features | ScanGo Invoice',
@@ -397,19 +394,6 @@ useMeta(
   height: auto;
   border-radius: 12px;
   display: block;
-}
-
-.qr-logo-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 22%;
-  height: 22%;
-  object-fit: contain;
-  background: white;
-  border-radius: 6px;
-  padding: 3px;
 }
 
 .qr-caption {
