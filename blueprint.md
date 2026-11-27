@@ -3224,3 +3224,14 @@ Enable business owners and field contractors to collect on-site payments directl
   - **Screen Wake Lock (`navigator.wakeLock`):** Keeps the phone screen awake while the customer scans (with automatic re-acquisition on `visibilitychange` and clean release on payment/close/unmount).
   - **Unconnected / Pending / Disconnected Stripe State:** Displays a focused onboarding screen with `<StripeTrustBadge>` and a 1-click **Connect / Finish / Reconnect Stripe** button that returns directly to the invoice upon completion.
 - **[MODIFY] `src/components/InvoiceView.vue`** — Added the **"Show QR to Pay"** button (`mdi-qrcode-scan`) alongside **Send Email** and **Send via SMS** for unpaid (`Pending` / `Overdue`) invoices, wired `PresentQrModal`, and handled live `@invoice-paid` status updates.
+
+
+
+## Default Invoice Design Changed to Corporate (v137)
+
+### Purpose
+Set the **Corporate** template (`corporate`) as the default invoice design for newly created invoices instead of **Classic** (`classic`), while preserving backward compatibility for legacy invoices that were saved without an explicit `style` field.
+
+### Key Changes
+- **[MODIFY] `src/components/InvoiceEditor.vue`** — Updated `createFreshInvoice()` default `style` from `'classic'` to `'corporate'` so all new invoices (including sample and prefilled invoices without a custom `defaultStyle` setting) start with the Corporate template selected and the brand theme color picker visible.
+- **Preserved Behavior:** Kept the existing template radio button ordering (`Classic`, `Modern`, `Corporate`, `Solid`, `Creative Sidebar`, `Tech Grid`) in both `InvoiceEditor.vue` and `InvoiceView.vue`, and retained the `Classic` fallback in `InvoiceView.vue` for legacy invoices missing a saved `style` field.

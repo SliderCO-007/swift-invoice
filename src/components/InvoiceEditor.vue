@@ -85,7 +85,7 @@ function createFreshInvoice() {
     taxRate: 0,
     discount: 0,
     discountType: 'percentage',
-    style: 'classic',
+    style: 'corporate',
     primaryColor: '#1a3a52',
     remindersEnabled: true,
     remindersSent: [],
