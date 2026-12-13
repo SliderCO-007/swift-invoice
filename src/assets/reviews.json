@@ -1,37 +1,37 @@
 [
 {
+  "name": "Mike D",
+  "business": "General Contractor & Remodeler",
+  "review": "I hate chasing money after a long day on the job site. ScanGo Invoice fixed that completely. I snap supply receipts right into the project, speak the invoice into my phone using Voice-to-Invoice, and text the payment link before I pull out of the driveway. Homeowners pay with Apple Pay or card in seconds—no more 'the check is in the mail' excuses."
+},
+{
+  "name": "Brenda O",
+  "business": "Landscape & Hardscape Owner",
+  "review": "Securing deposits for big outdoor projects used to take weeks of paper checks before we could start digging. Now my crew logs hours and material receipts on their phones, and I convert the whole project into a branded invoice in one click. Clients scan the QR code or tap the SMS link and pay via ACH or card right away."
+},
+{
+  "name": "Carlos M",
+  "business": "Licensed Plumber & HVAC Owner",
+  "review": "We have a 4-person crew and every other app wanted to charge us per technician. ScanGo's flat Team plan gives my guys access to log job hours and upload supply receipts without seeing company financials. Plus the automated overdue reminders collect late invoices while I'm under a sink."
+},
+{
   "name": "Sarah J",
   "business": "Freelance Graphic Designer",
-  "review": "As a designer, sending out ugly invoices always felt wrong. ScanGoInvoice is exactly what I needed. The 'Modern' template is sleek, and I love that I could add my logo and see a preview—it finally matches my brand identity. But the real game-changer is the branded Venmo QR code on the PDF. My clients just click it on their phones and pay instantly. It looks totally professional and gets me paid days faster."
-},
-{
-  "name": "Mike D",
-  "business": "General Contractor",
-  "review": "I hate chasing money. The worst part of this business is waiting weeks for a check to arrive in the mail after a job is done. ScanGoInvoice fixed that friction. I can generate a solid-looking PDF from the dashboard and email it with one click right from the job site. The best part? The client clicks the Venmo link and pays immediately. No more 'the check is in the mail' excuses. It keeps my cash flow healthy."
-},
-{
-  "name": "Priya S",
-  "business": "Boutique Owner & Personal Stylist",
-  "review": "I run a shop but also do private styling sessions that need separate invoicing. I needed something fast that didn't require bulky hardware. ScanGoInvoice is perfect for my mobile workflow. I whip up an invoice on my iPad, and the seamless mobile payment flow means my clients scan the Venmo QR and pay before I even leave the appointment. It’s fast, modern, and incredibly convenient for my clientele."
+  "review": "As a designer, sending out ugly invoices always felt wrong. ScanGo Invoice's Modern template looks sleek with my logo, and clients love paying directly from the PDF QR code with Apple Pay or a credit card. No extra apps to download, and I get paid days faster."
 },
 {
   "name": "David C",
   "business": "Food Truck & Catering Operator",
-  "review": "We do a lot of private catering gigs in addition to street service. Invoicing for those events used to be a headache at the end of a long night. Now, I use ScanGoInvoice. I love the one-click email feature—I can fire off the bill from my phone right when the event ends. The clickable QR code is brilliant; I usually see the Venmo notification hit my phone before I’ve even driven the truck off the lot. Huge time saver."
+  "review": "We do private catering gigs every weekend, and billing at the end of a 14-hour night used to be brutal. With ScanGo Invoice, I speak the event line items into Voice-to-Invoice and send a Text-2-Pay SMS link on the spot. Usually the Stripe payment hits before we've even packed up the truck."
+},
+{
+  "name": "Priya S",
+  "business": "Boutique Owner & Personal Stylist",
+  "review": "I run a shop and do private styling appointments that need fast mobile billing without bulky card-reader hardware. I create a branded invoice on my phone, show the scannable QR code, and clients tap Apple Pay before I even leave the appointment."
 },
 {
   "name": "Maria R",
   "business": "Salon Owner",
-  "review": "My salon caters to a high-end clientele, so every touchpoint, including billing for bridal parties or large packages, needs to look polished. The 'Corporate' template on ScanGoInvoice is fantastic; it looks very sharp with our logo integrated. Being able to email high-quality PDFs directly from the dashboard saves my receptionist time, and clients appreciate the easy digital payment option. It’s an elegant solution."
-},
-{
-  "name": "Robert S",
-  "business": "Management Consultant",
-  "review": "In consulting, efficiency and professional presentation are paramount. I switched to ScanGoInvoice because the templates are far superior to the basic documents I was using before. The flawless PDF rendering ensures it always looks crisp. Furthermore, providing clients with a clickable PDF for instant Venmo payment removes significant friction from the billing cycle. It’s a smart, sophisticated tool for independent professionals who value their time."
-},
-{
-  "name": "Brenda O",
-  "business": "Landscape Architect",
-  "review": "Securing deposits for large landscape projects used to take weeks of back-and-forth mailing paper checks before we could start digging. ScanGoInvoice has drastically sped up my project start times. I send a branded 'Classic' style invoice, they click the Venmo QR code on the PDF, and the deposit hits my account instantly. It’s incredibly practical and helps me secure jobs faster."
+  "review": "For bridal parties and large salon packages, every touchpoint has to feel polished. The Corporate template looks sharp with our logo, and direct online card & ACH payments through Stripe make booking deposits effortless for our clients."
 }
 ]

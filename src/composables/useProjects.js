@@ -7,6 +7,7 @@ import { ref as storageRef, uploadBytes, getDownloadURL, deleteObject } from 'fi
 import { db, storage } from './useFirebase';
 import { currentUser, userProfile } from './useAuth.js';
 import { useCustomers } from './useCustomers';
+import { getMaxActiveProjects, canUploadReceiptPhotos } from '../utils/planLimits';
 
 // --- Module-level singleton state ---
 const projects = ref([]);
@@ -89,6 +90,16 @@ const useProjects = () => {
     if (!profile) throw new Error('Authentication required.');
     if (profile.role !== 'owner') {
       throw new Error('Unauthorized: Only organization owners can create projects.');
+    }
+
+    // Enforce Free tier 1 active project limit
+    const maxActive = getMaxActiveProjects(profile);
+    const creatingActive = (data.status || 'active') === 'active';
+    if (creatingActive && Number.isFinite(maxActive)) {
+      const currentActiveCount = projects.value.filter(p => p.status === 'active').length;
+      if (currentActiveCount >= maxActive) {
+        throw new Error('Free plan limit reached: you can have up to 1 active project at a time. Upgrade to Pro for unlimited projects.');
+      }
     }
     const orgId = profile.orgId || profile.id;
     const userId = profile.id;
@@ -223,6 +234,9 @@ const useProjects = () => {
     let receiptName = null;
 
     if (receiptFile) {
+      if (!canUploadReceiptPhotos(userProfile.value)) {
+        throw new Error('Receipt photo capture is a Pro feature. Upgrade to Pro ($12/mo) to attach receipt photos to expenses.');
+      }
       // Extract original extension if available
       const origName = receiptFile.name || 'receipt.jpg';
       const extMatch = origName.match(/\.([a-zA-Z0-9]+)$/);

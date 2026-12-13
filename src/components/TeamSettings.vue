@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useDisplay } from "vuetify";
 import { useOrganization } from "../composables/useOrganization";
 import { userProfile } from "../composables/useAuth.js";
+import { getPlanTier, getMaxInvitedMembers } from "../utils/planLimits";
 
 const { mobile } = useDisplay();
 
@@ -28,9 +29,8 @@ const isOwner = computed(() => {
   return userProfile.value?.role === "owner";
 });
 
-const isPaid = computed(() => {
-  return userProfile.value?.subscriptionStatus === "active";
-});
+const planTier = computed(() => getPlanTier(userProfile.value));
+const maxInvitedSeats = computed(() => getMaxInvitedMembers(userProfile.value));
 
 const nonOwnerMembers = computed(() => {
   return teamMembers.value.filter(m => m.role !== 'owner');
@@ -40,13 +40,36 @@ const pendingInvites = computed(() => {
   return invitations.value.filter(i => i.status === 'pending');
 });
 
-const totalSeatsUsed = computed(() => {
+const invitedSeatsUsed = computed(() => {
   return nonOwnerMembers.value.length + pendingInvites.value.length;
 });
 
+const totalSeatsUsed = computed(() => {
+  return 1 + invitedSeatsUsed.value; // Owner + active/pending members
+});
+
 const isSeatLimitReached = computed(() => {
-  if (isPaid.value) return false;
-  return totalSeatsUsed.value >= 1;
+  if (!Number.isFinite(maxInvitedSeats.value)) return false;
+  return invitedSeatsUsed.value >= maxInvitedSeats.value;
+});
+
+const seatChipLabel = computed(() => {
+  if (planTier.value === 'team') return 'Unlimited Crew Seats (Team Plan)';
+  if (planTier.value === 'pro') return `${totalSeatsUsed.value} of 2 Seats Used (Pro Plan)`;
+  return '1 of 1 Seat Used (Free — Owner Only)';
+});
+
+const seatChipColor = computed(() => {
+  if (planTier.value === 'team') return 'primary';
+  if (isSeatLimitReached.value) return 'amber-darken-2';
+  return 'teal';
+});
+
+const invitePlaceholder = computed(() => {
+  if (!isSeatLimitReached.value) return 'crewmember@example.com';
+  return planTier.value === 'pro'
+    ? 'Upgrade to Team ($29/mo) for unlimited crew seats'
+    : 'Upgrade to Pro (2 seats) or Team (unlimited seats)';
 });
 
 const handleInvite = async () => {
@@ -185,22 +208,26 @@ const handleDeleteInvitation = async (invite) => {
           Invite team members to log project hours and scan receipts, and manage active seats.
         </p>
         <v-chip 
-          :color="isPaid ? 'primary' : (isSeatLimitReached ? 'amber-darken-2' : 'teal')" 
+          :color="seatChipColor" 
           variant="tonal" 
           class="font-weight-bold"
         >
-          <v-icon start :icon="isPaid ? 'mdi-crown' : 'mdi-account-group'"></v-icon>
-          {{ isPaid ? 'Unlimited Team Seats (Pro Plan)' : `${totalSeatsUsed} of 1 Free Team Seat Used` }}
+          <v-icon start :icon="planTier === 'team' ? 'mdi-crown' : 'mdi-account-group'"></v-icon>
+          {{ seatChipLabel }}
         </v-chip>
       </div>
 
-      <!-- Free Plan Seat Limit Notice -->
-      <div v-if="!isPaid && isSeatLimitReached" class="promo-banner mb-6">
+      <!-- Free / Pro Plan Seat Limit Notice -->
+      <div v-if="isSeatLimitReached" class="promo-banner mb-6">
         <v-icon color="amber" class="mr-2">mdi-shield-alert-outline</v-icon>
         <div>
-          <h4>Free Plan Seat Limit Reached (1/1)</h4>
-          <p>
-            Your Free Plan includes 1 active team member seat. Upgrade to Pro for unlimited team member seats and collaboration.
+          <h4 v-if="planTier === 'free'">Free Plan Includes 1 Seat (Owner Only)</h4>
+          <h4 v-else>Pro Plan Seat Limit Reached (2/2 Seats Used)</h4>
+          <p v-if="planTier === 'free'">
+            Upgrade to <strong>Pro ($12/mo)</strong> to add a helper or bookkeeper (2 seats), or choose <strong>Team ($29/mo)</strong> for unlimited crew seats and our lowest 0.20% fee.
+          </p>
+          <p v-else>
+            Your Pro Plan includes up to 2 seats (you + 1 member). Upgrade to <strong>Team ($29/mo)</strong> for unlimited crew seats and our lowest 0.20% platform fee.
           </p>
           <v-btn
             @click="router.push({ name: 'Pricing' })"
@@ -208,7 +235,7 @@ const handleDeleteInvitation = async (invite) => {
             color="indigo-darken-1"
             size="small"
           >
-            Upgrade to Pro
+            {{ planTier === 'pro' ? 'Upgrade to Team ($29/mo)' : 'View Pro & Team Plans' }}
           </v-btn>
         </div>
       </div>
@@ -233,7 +260,7 @@ const handleDeleteInvitation = async (invite) => {
               variant="outlined"
               class="invite-input"
               prepend-inner-icon="mdi-email-outline"
-              :placeholder="isSeatLimitReached ? 'Upgrade to Pro to add more members' : 'colleague@example.com'"
+              :placeholder="invitePlaceholder"
             ></v-text-field>
             <v-btn
               type="submit"

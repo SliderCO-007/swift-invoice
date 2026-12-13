@@ -1,9 +1,11 @@
 <script setup>
-import { computed, onMounted } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useDisplay } from 'vuetify';
 import useProjects from '../composables/useProjects';
 import { userProfile } from '../composables/useAuth';
+import { getMaxActiveProjects, isPaidPlan } from '../utils/planLimits';
+import UpgradeModal from './UpgradeModal.vue';
 
 const { mobile } = useDisplay();
 
@@ -13,6 +15,25 @@ const { projects, loading } = useProjects();
 const isOwner = computed(() =>
   userProfile.value?.role === 'owner'
 );
+
+const isPaid = computed(() => isPaidPlan(userProfile.value));
+const maxActiveProjects = computed(() => getMaxActiveProjects(userProfile.value));
+const activeProjectsCount = computed(() =>
+  projects.value.filter(p => p.status === 'active').length
+);
+const isProjectLimitReached = computed(() =>
+  !isPaid.value && Number.isFinite(maxActiveProjects.value) && activeProjectsCount.value >= maxActiveProjects.value
+);
+
+const showUpgradeModal = ref(false);
+
+const handleNewProject = () => {
+  if (isProjectLimitReached.value) {
+    showUpgradeModal.value = true;
+    return;
+  }
+  router.push({ name: 'ProjectNew' });
+};
 
 const filterTab = computed({
   get: () => router.currentRoute.value.query.status || 'all',
@@ -59,7 +80,7 @@ const formatCurrency = (val) =>
         <div v-if="isOwner" class="d-flex align-center w-100 w-sm-auto ga-3 flex-sm-row flex-column">
           <v-btn
             color="primary"
-            :to="{ name: 'ProjectNew' }"
+            @click="handleNewProject"
             prepend-icon="mdi-plus"
             rounded="pill"
             :size="mobile ? 'default' : 'large'"
@@ -67,6 +88,31 @@ const formatCurrency = (val) =>
           >New Project</v-btn>
         </div>
       </header>
+
+      <!-- Free plan 1 active project notice -->
+      <v-alert
+        v-if="isOwner && !isPaid && isProjectLimitReached"
+        type="info"
+        variant="tonal"
+        color="amber-accent-3"
+        class="mb-6 rounded-lg"
+        density="comfortable"
+      >
+        <div class="d-flex flex-column flex-sm-row align-sm-center justify-space-between ga-3">
+          <span class="text-body-2">
+            <strong>Free Plan Limit (1/1 Active Project):</strong> Complete or archive your active project, or upgrade to Pro ($12/mo) for unlimited projects &amp; receipt photos.
+          </span>
+          <v-btn
+            color="amber-accent-3"
+            variant="flat"
+            size="small"
+            class="font-weight-bold text-slate-950 flex-shrink-0"
+            to="/pricing"
+          >
+            Upgrade to Pro
+          </v-btn>
+        </div>
+      </v-alert>
 
       <!-- Status filter tabs -->
       <div class="filter-tabs">
@@ -149,6 +195,13 @@ const formatCurrency = (val) =>
       </div>
 
     </div>
+
+    <UpgradeModal
+      v-model="showUpgradeModal"
+      title="Free Active Project Limit Reached"
+      message="Your Free plan includes 1 active project at a time. Upgrade to Pro ($12/mo) for unlimited active projects, receipt photo capture, and automated payment reminders."
+      cta-text="Upgrade to Pro ($12/mo)"
+    />
   </div>
 </template>
 

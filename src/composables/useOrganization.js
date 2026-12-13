@@ -6,6 +6,7 @@ import {
 } from 'firebase/firestore';
 import { db } from './useFirebase';
 import { userProfile } from './useAuth';
+import { getPlanTier, getMaxInvitedMembers } from '../utils/planLimits';
 
 const teamMembers = ref([]);
 const invitations = ref([]);
@@ -71,14 +72,21 @@ export const useOrganization = () => {
     const orgId = profile.orgId || profile.id;
     const formattedEmail = email.toLowerCase().trim();
 
-    // Check free plan seat limit (1 team member seat)
-    const isPaid = profile.subscriptionStatus === 'active';
-    if (!isPaid) {
-      const activeMembersCount = teamMembers.value.filter(m => m.role !== 'owner').length;
-      const pendingInvitesCount = invitations.value.filter(i => i.status === 'pending').length;
-      if (activeMembersCount + pendingInvitesCount >= 1) {
-        throw new Error("Free plans include 1 team member seat. Please upgrade to Pro for unlimited team seats.");
-      }
+    // Enforce tier seat limits: Free = 1 seat (owner only), Pro = up to 2 seats (owner + 1), Team = Unlimited
+    const planTier = getPlanTier(profile);
+    const maxInvited = getMaxInvitedMembers(profile);
+    const activeMembersCount = teamMembers.value.filter(m => m.role !== 'owner').length;
+    const pendingInvitesCount = invitations.value.filter(i => i.status === 'pending').length;
+
+    if (maxInvited === 0) {
+      throw new Error("Free plans include 1 seat (owner only). Upgrade to Pro (up to 2 seats) or Team (unlimited crew seats) to invite members.");
+    }
+    if (Number.isFinite(maxInvited) && activeMembersCount + pendingInvitesCount >= maxInvited) {
+      throw new Error(
+        planTier === 'pro'
+          ? "Pro plans include up to 2 seats (you + 1 member). Upgrade to Team ($29/mo) for unlimited crew seats."
+          : "You have reached your plan's team seat limit. Please upgrade to add more members."
+      );
     }
 
     try {

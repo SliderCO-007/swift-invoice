@@ -1,5 +1,10 @@
 const assert = require("assert");
 const { buildWeeklyReportEmail } = require("../functions/weeklyReport");
+const {
+  ONBOARDING_STRIPE_TIPS,
+  ENABLED_CASHFLOW_TIPS,
+  getWeeklyCashFlowTip,
+} = require("../functions/weeklyReportTips");
 
 console.log("=== Testing Weekly Report Logic ===");
 
@@ -22,11 +27,13 @@ assert(activeEmail.emailSubject.includes("Action Required on 1 Overdue Invoice")
 assert(activeEmail.emailHtml.includes("⭐ PRO SUBSCRIBER"), "Pro badge should be present for subscriber");
 assert(activeEmail.emailHtml.includes("450.00"), "Paid amount should be in HTML");
 assert(activeEmail.emailHtml.includes("Acme Corp"), "Client name should be in overdue section");
+assert.strictEqual(activeEmail.selectedTipId, null, "Active user report should not select a weekly tip");
 console.log("✔ Test 1 Passed: Active user report contains metrics, overdue warning, and Pro badge.");
 
-// Test 2: User with zero activity ("All Caught Up")
+// Test 2: User with zero activity ("All Caught Up") & Stripe not connected
+const week0Tuesday = new Date("2026-01-06T14:00:00Z"); // 08:00 AM America/Chicago (Tuesday of Week 0)
 const zeroActivityCandidate = {
-  user: { name: "Bob Freelancer", email: "bob@example.com" },
+  user: { name: "Bob Freelancer", email: "bob@example.com", chargesEnabled: false },
   userId: "user_bob_456",
   isSubscribed: false,
   paidLastWeek: [],
@@ -35,16 +42,140 @@ const zeroActivityCandidate = {
   totalPaid: 0,
   totalDue: 0,
   totalOverdue: 0,
-  hasActivity: false
+  hasActivity: false,
+  now: week0Tuesday,
 };
 
 const zeroEmail = buildWeeklyReportEmail(zeroActivityCandidate);
 assert.strictEqual(zeroEmail.emailSubject, "Weekly Report: You're all caught up! 🎉", "Subject should be all caught up");
 assert(zeroEmail.emailHtml.includes("You're All Caught Up!"), "Body should contain all caught up header");
-assert(zeroEmail.emailHtml.includes("3x less likely"), "Body should contain the updated itemized line descriptions pro-tip");
+assert(zeroEmail.emailHtml.includes("💡 Weekly Cash Flow Pro-Tip"), "Heading should remain Weekly Cash Flow Pro-Tip");
+assert(zeroEmail.emailHtml.includes("Complete Onboarding &amp; Connect Stripe"), "Unconnected user should get onboarding & Stripe CTA");
+assert(zeroEmail.emailHtml.includes("https://scangoinvoice.com/onboarding"), "Unconnected user CTA should link to /onboarding");
 assert(zeroEmail.emailHtml.includes("PRO UPGRADE"), "Free tier user should receive Pro upsell banner");
 assert(!zeroEmail.emailHtml.includes("⭐ PRO SUBSCRIBER"), "Free tier user should not have Pro badge");
-console.log("✔ Test 2 Passed: Zero activity user receives 'All Caught Up' template and Pro upgrade banner.");
+assert.strictEqual(zeroEmail.selectedTipId, ONBOARDING_STRIPE_TIPS[0].id, "Zero activity email should expose selectedTipId for persistence");
+console.log("✔ Test 2 Passed: Zero activity user without Stripe receives onboarding/Stripe tip and Pro upgrade banner.");
+
+// Test 2b: Weekly rotation across 4 consecutive Tuesdays + wrap-around + same-week stability
+const tuesdayDates = [
+  new Date("2026-01-06T14:00:00Z"), // Week 0
+  new Date("2026-01-13T14:00:00Z"), // Week 1
+  new Date("2026-01-20T14:00:00Z"), // Week 2
+  new Date("2026-01-27T14:00:00Z"), // Week 3
+];
+const seenOnboardingIds = tuesdayDates.map(
+  (d) => getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: d }).id
+);
+assert.strictEqual(new Set(seenOnboardingIds).size, ONBOARDING_STRIPE_TIPS.length, "All 4 onboarding/Stripe tips should rotate over 4 weeks");
+
+const week4Tuesday = new Date("2026-02-03T14:00:00Z"); // Week 4 wraps to Week 0
+assert.strictEqual(
+  getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: week4Tuesday }).id,
+  seenOnboardingIds[0],
+  "Week 4 should wrap cleanly back to tip 0"
+);
+
+// Same-week stability (Tuesday vs Wednesday overflow run)
+const week0Wednesday = new Date("2026-01-07T14:00:00Z");
+assert.strictEqual(
+  getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: week0Tuesday }).id,
+  getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: week0Wednesday }).id,
+  "Tuesday and Wednesday overflow runs in the same week should receive the same tip"
+);
+
+// Pending verification Stripe user gets settings#stripe-connect CTA
+const pendingUserTip = getWeeklyCashFlowTip({
+  user: { chargesEnabled: false, stripeConnectAccountId: "acct_pending_123" },
+  now: week0Tuesday,
+});
+assert.strictEqual(pendingUserTip.pool, "onboarding_stripe");
+assert.strictEqual(pendingUserTip.ctaUrl, "https://scangoinvoice.com/settings#stripe-connect");
+assert(pendingUserTip.ctaLabel.includes("Verification"), "Pending user should see verification CTA");
+
+// Stripe-enabled user rotates through cash-flow tips instead of Stripe onboarding nudges
+const seenEnabledIds = tuesdayDates.map(
+  (d) => getWeeklyCashFlowTip({ user: { chargesEnabled: true, stripeConnectAccountId: "acct_live_123" }, now: d }).id
+);
+assert.strictEqual(new Set(seenEnabledIds).size, ENABLED_CASHFLOW_TIPS.length, "All 4 Stripe-enabled tips should rotate over 4 weeks");
+
+const enabledZeroEmail = buildWeeklyReportEmail({
+  ...zeroActivityCandidate,
+  user: { name: "Cara Verified", email: "cara@example.com", chargesEnabled: true, stripeConnectAccountId: "acct_live_123" },
+  now: week0Tuesday,
+});
+assert(enabledZeroEmail.emailHtml.includes("💡 Weekly Cash Flow Pro-Tip"), "Stripe-enabled user keeps Weekly Cash Flow Pro-Tip heading");
+assert(enabledZeroEmail.emailHtml.includes("3x less likely"), "Week 0 Stripe-enabled user receives itemized descriptions pro-tip");
+assert(!enabledZeroEmail.emailHtml.includes("https://scangoinvoice.com/onboarding"), "Stripe-enabled user should not be urged to onboard Stripe");
+console.log("✔ Test 2b Passed: Weekly tip rotation, wrap-around, same-week stability, pending verification CTA, and Stripe-enabled pool verified.");
+
+// Test 2c: Per-user anti-repeat guard (lastWeeklyReportTipId)
+// Case 1: 4-week gap collision (Week 0 All Caught Up -> active for 3 weeks -> Week 4 All Caught Up)
+const week0UnconnectedTip = getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: week0Tuesday });
+const week4AfterGapTip = getWeeklyCashFlowTip({
+  user: { chargesEnabled: false, lastWeeklyReportTipId: week0UnconnectedTip.id },
+  now: week4Tuesday,
+});
+assert.notStrictEqual(
+  week4AfterGapTip.id,
+  week0UnconnectedTip.id,
+  "User returning to All Caught Up after a 4-week gap must not receive the same onboarding tip twice in a row"
+);
+assert.strictEqual(
+  week4AfterGapTip.id,
+  ONBOARDING_STRIPE_TIPS[1].id,
+  "Anti-repeat guard should advance to the next tip in the onboarding pool"
+);
+
+// Case 2: Same 4-week gap guard for Stripe-enabled users
+const week0EnabledTip = getWeeklyCashFlowTip({ user: { chargesEnabled: true }, now: week0Tuesday });
+const week4EnabledAfterGapTip = getWeeklyCashFlowTip({
+  user: { chargesEnabled: true, lastWeeklyReportTipId: week0EnabledTip.id },
+  now: week4Tuesday,
+});
+assert.notStrictEqual(
+  week4EnabledAfterGapTip.id,
+  week0EnabledTip.id,
+  "Stripe-enabled user returning after a 4-week gap must not receive the same cash-flow tip twice in a row"
+);
+assert.strictEqual(
+  week4EnabledAfterGapTip.id,
+  ENABLED_CASHFLOW_TIPS[1].id,
+  "Anti-repeat guard should advance to the next tip in the Stripe-enabled pool"
+);
+
+// Case 3: Multi-week simulation proving no consecutive "All Caught Up" emails repeat even after a collision shift
+let lastTipId = week0UnconnectedTip.id;
+const postCollisionWeeks = [
+  new Date("2026-02-03T14:00:00Z"), // Week 4 (collides with Week 0 -> shifts to idx 1)
+  new Date("2026-02-10T14:00:00Z"), // Week 5 (idx 1 collides with lastTipId -> shifts to idx 2)
+  new Date("2026-02-17T14:00:00Z"), // Week 6 (idx 2 collides with lastTipId -> shifts to idx 3)
+  new Date("2026-02-24T14:00:00Z"), // Week 7 (idx 3 collides with lastTipId -> shifts to idx 0)
+];
+for (const weekDate of postCollisionWeeks) {
+  const email = buildWeeklyReportEmail({
+    ...zeroActivityCandidate,
+    user: { ...zeroActivityCandidate.user, lastWeeklyReportTipId: lastTipId },
+    now: weekDate,
+  });
+  assert.notStrictEqual(email.selectedTipId, lastTipId, `Tip on ${weekDate.toISOString()} must differ from prior tip ${lastTipId}`);
+  lastTipId = email.selectedTipId;
+}
+
+// Case 4: Verify Dec 8, 2026 vs Dec 15, 2026 produce distinct tips for both pools
+const dec8 = new Date("2026-12-08T14:00:00Z");
+const dec15 = new Date("2026-12-15T14:00:00Z");
+assert.notStrictEqual(
+  getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: dec8 }).id,
+  getWeeklyCashFlowTip({ user: { chargesEnabled: false }, now: dec15 }).id,
+  "Dec 15 onboarding tip must differ from Dec 8"
+);
+assert.notStrictEqual(
+  getWeeklyCashFlowTip({ user: { chargesEnabled: true }, now: dec8 }).id,
+  getWeeklyCashFlowTip({ user: { chargesEnabled: true }, now: dec15 }).id,
+  "Dec 15 Stripe-enabled tip must differ from Dec 8"
+);
+console.log("✔ Test 2c Passed: Per-user lastWeeklyReportTipId anti-repeat guard verified across gaps, chains, and Dec 8 -> Dec 15.");
 
 // Test 3: Simulation of Monday vs Tuesday queue partitioning
 const simulatedUsers = [];

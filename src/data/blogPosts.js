@@ -37,9 +37,9 @@ export const blogPosts = [
         <li><strong>Xero:</strong> While the "Early" tier appears affordable at ~$20/month, it caps you at an absurd <strong>limit of only 20 invoices per month</strong>. A growing business is forced into the "Growing" tier at <strong>$47/month ($564/year)</strong> or "Established" at <strong>$80/month ($960/year)</strong>.</li>
         <li><strong>ScanGo Invoice:</strong> 
           <ul>
-            <li><strong>Free Forever Plan:</strong> <strong>$0/month</strong> for up to 3 invoices every month, complete with Stripe payments, client directories, and catalog items. No credit card required.</li>
-            <li><strong>Monthly Pro:</strong> <strong>$9/month</strong> ($108/year) for unlimited invoices, unlimited projects, and unlimited team seats.</li>
-            <li><strong>Yearly Pro:</strong> <strong>$90/year</strong> (just $7.50/month), featuring an annual price-lock guarantee.</li>
+            <li><strong>Free Plan:</strong> <strong>$0/month</strong> for up to 3 invoices every month and 1 active project, complete with AI Voice-to-Invoice, Stripe payments, client directories, and catalog items. No credit card required.</li>
+            <li><strong>Pro Plan:</strong> <strong>$12/month</strong> (or <strong>$120/year</strong> — 2 months free) for unlimited invoices, unlimited projects, receipt photo capture, automated payment reminders, up to 2 seats, and a lower 0.25% platform fee.</li>
+            <li><strong>Team Plan:</strong> <strong>$29/month</strong> (or <strong>$290/year</strong>) for growing crews — unlimited crew seats, our lowest 0.20% platform fee, and VIP priority support.</li>
           </ul>
         </li>
       </ul>
@@ -73,7 +73,7 @@ export const blogPosts = [
 
       <h2>5. Unlimited Team Seats with Built-In Field Privacy</h2>
       <p>Need your apprentices, crew members, or junior associates to log their job hours and upload supply receipts? QuickBooks and Xero charge steep per-seat fees or force you to upgrade to their highest tiers.</p>
-      <p>ScanGo Pro includes <strong>unlimited team member seats</strong> at no extra charge. Even better, ScanGo features a built-in <strong>Field Crew Privacy Shield</strong>: invited crew members can easily log time and attach expense receipts from their phones, but they are strictly locked out of your invoice history, company revenue totals, client rates, and Stripe financial settings.</p>
+      <p>ScanGo Team ($29/mo) includes <strong>unlimited crew member seats</strong> with zero per-seat fees (and Pro at $12/mo already includes up to 2 seats). Even better, ScanGo features a built-in <strong>Field Crew Privacy Shield</strong>: invited crew members can easily log time and attach expense receipts from their phones, but they are strictly locked out of your invoice history, company revenue totals, client rates, and Stripe financial settings.</p>
 
       <h2>6. Comprehensive Feature Comparison</h2>
       <div class="comparison-table-wrapper">
@@ -94,8 +94,8 @@ export const blogPosts = [
               <td>~$20 / mo (20-invoice cap)</td>
             </tr>
             <tr>
-              <td><strong>Full Unlimited Plan</strong></td>
-              <td><strong>$9/mo or $90/year</strong></td>
+              <td><strong>Unlimited Invoicing &amp; Projects</strong></td>
+              <td><strong>$12/mo Pro ($120/yr) &bull; $29/mo Team</strong></td>
               <td>$65 to $99+ / month</td>
               <td>$47 to $80+ / month</td>
             </tr>

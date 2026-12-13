@@ -3,6 +3,7 @@ const admin = require("firebase-admin");
 const { defineString } = require("firebase-functions/params");
 const { Resend } = require("resend");
 const { getUnsubscribeUrl } = require("./unsubscribeHelper");
+const { renderWeeklyCashFlowTipHtml } = require("./weeklyReportTips");
 
 const resendApiKey = defineString("RESEND_API_KEY");
 
@@ -27,6 +28,7 @@ exports.sendPreviewReport = onCall({ enforceAppCheck: false }, async (request) =
   }
 
   const userId = auth.uid;
+  let userData = {};
   let userName = "Customer";
   let isSubscribed = false;
 
@@ -35,7 +37,7 @@ exports.sendPreviewReport = onCall({ enforceAppCheck: false }, async (request) =
     if (!userDoc.exists) {
       throw new HttpsError('not-found', 'User profile not found.');
     }
-    const userData = userDoc.data();
+    userData = userDoc.data() || {};
     userName = userData.name || "Customer";
     isSubscribed = userData.subscriptionStatus === 'active';
   } catch (error) {
@@ -58,57 +60,40 @@ exports.sendPreviewReport = onCall({ enforceAppCheck: false }, async (request) =
   oneWeekFromNow.setDate(oneWeekFromNow.getDate() + 7);
   oneWeekFromNow.setHours(23, 59, 59, 999);
 
-  let paidLastWeekSnapshot;
-  let unpaidSnapshot;
+  const orgId = userData.orgId || userId;
+  let orgInvoicesSnapshot;
 
   try {
-    paidLastWeekSnapshot = await admin.firestore().collection("invoices")
-      .where("userId", "==", userId)
-      .where("status", "==", "paid")
-      .where("paidAt", ">=", oneWeekAgo)
-      .where("paidAt", "<=", today)
+    orgInvoicesSnapshot = await admin.firestore().collection("invoices")
+      .where("orgId", "==", orgId)
       .get();
   } catch (error) {
-    console.error("Error fetching paid invoices:", error);
-    paidLastWeekSnapshot = { docs: [] };
+    console.error(`Error fetching invoices for org ${orgId} (user ${userId}):`, error);
+    orgInvoicesSnapshot = { docs: [] };
   }
 
   try {
-    unpaidSnapshot = await admin.firestore().collection("invoices")
-      .where("userId", "==", userId)
-      .where("status", "in", ["pending", "Pending", "overdue", "Overdue", "sent", "Sent"])
-      .get();
-  } catch (error) {
-    console.error("Error fetching unpaid invoices with IN query:", error);
-    try {
-      const allInvoicesSnapshot = await admin.firestore().collection("invoices")
-        .where("userId", "==", userId)
-        .get();
-      unpaidSnapshot = {
-        docs: allInvoicesSnapshot.docs.filter(d => {
-          const s = (d.data().status || '').toLowerCase();
-          return s === 'pending' || s === 'overdue' || s === 'sent';
-        })
-      };
-    } catch (fallbackErr) {
-      console.error("Fallback invoice query failed:", fallbackErr);
-      unpaidSnapshot = { docs: [] };
-    }
-  }
-
-  try {
-    const paidLastWeek = paidLastWeekSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-
+    const paidLastWeek = [];
     const overdueInvoices = [];
     const dueThisWeek = [];
 
-    for (const doc of unpaidSnapshot.docs) {
+    for (const doc of orgInvoicesSnapshot.docs) {
       const d = doc.data();
       const invoiceId = doc.id;
       const status = (d.status || '').toLowerCase();
 
       // Exclude drafts and estimates
-      if (status === 'draft' || status === 'estimate' || status === 'paid') continue;
+      if (status === 'draft' || status === 'estimate') continue;
+
+      if (status === 'paid') {
+        const paidAtObj = parseDate(d.paidAt);
+        if (paidAtObj && paidAtObj >= oneWeekAgo && paidAtObj <= today) {
+          paidLastWeek.push({ id: invoiceId, ...d });
+        }
+        continue;
+      }
+
+      if (status !== 'pending' && status !== 'overdue' && status !== 'sent') continue;
 
       const dueDateObj = parseDate(d.dueDate);
       const formattedDueDate = dueDateObj ? toYYYYMMDD(dueDateObj) : (typeof d.dueDate === 'string' ? d.dueDate : '');
@@ -238,13 +223,7 @@ exports.sendPreviewReport = onCall({ enforceAppCheck: false }, async (request) =
           <p style="color: #94a3b8; font-size: 15px; margin: 0 0 20px 0; line-height: 1.6;">
             No client invoices were paid, no balances are overdue, and no invoices are currently due in the upcoming 7 days.
           </p>
-          
-          <div style="background: rgba(96, 165, 250, 0.08); border: 1px solid rgba(96, 165, 250, 0.2); border-radius: 8px; padding: 18px; text-align: left; margin: 16px 0 24px 0;">
-            <p style="color: #60a5fa; font-size: 12px; font-weight: 700; margin: 0 0 6px 0; text-transform: uppercase; letter-spacing: 0.5px;">💡 Weekly Cash Flow Pro-Tip</p>
-            <p style="color: #e2e8f0; font-size: 14px; line-height: 1.6; margin: 0;">
-              Invoices with clear, itemized line descriptions are <strong>3x less likely</strong> to be delayed by client questions. Adding brief project details and due dates upfront helps clients approve and pay faster!
-            </p>
-          </div>
+          ${renderWeeklyCashFlowTipHtml({ user: userData, now: today })}
 
           <a href="https://scangoinvoice.com/invoice/new" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 15px;">
             + Create New Invoice
@@ -265,7 +244,7 @@ exports.sendPreviewReport = onCall({ enforceAppCheck: false }, async (request) =
             Never chase late payments manually again. ScanGo Pro sends automated email reminders before and after due dates, captures receipt expenses with AI, and tracks billable hours.
           </p>
           <a href="https://scangoinvoice.com/pricing" style="display: inline-block; background: #3b82f6; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 13.5px;">
-            Upgrade to Pro ($9/mo) &rarr;
+            Upgrade to Pro ($12/mo) &rarr;
           </a>
         </div>
       `;

@@ -89,7 +89,7 @@
                 </p>
                 <div class="cta-perks">
                   <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> 3 free invoices / month</span>
-                  <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> Unlimited projects</span>
+                  <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> 1 active project free</span>
                   <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> No credit card required</span>
                 </div>
               </div>

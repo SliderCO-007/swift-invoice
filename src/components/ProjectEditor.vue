@@ -6,10 +6,12 @@ import { useCustomers } from '../composables/useCustomers';
 import { useOrganization } from '../composables/useOrganization';
 import { userProfile } from '../composables/useAuth';
 import { useMobileNav } from '../composables/useMobileNav';
+import { getMaxActiveProjects, isPaidPlan } from '../utils/planLimits';
+import UpgradeModal from './UpgradeModal.vue';
 
 const router = useRouter();
 const route  = useRoute();
-const { createProject, updateProject, getProject, deleteProject } = useProjects();
+const { projects, createProject, updateProject, getProject, deleteProject } = useProjects();
 const { customers } = useCustomers();
 const { setFormDirty } = useMobileNav();
 
@@ -50,6 +52,15 @@ const selectedCustomer = ref(null);
 const isProcessing = ref(false);
 const formError    = ref(null);
 const showNotesModal = ref(false);
+const showUpgradeModal = ref(false);
+
+const isFreeProjectLimitReached = computed(() => {
+  if (isEdit.value) return false;
+  if (isPaidPlan(userProfile.value)) return false;
+  const maxActive = getMaxActiveProjects(userProfile.value);
+  const activeCount = projects.value.filter(p => p.status === 'active').length;
+  return Number.isFinite(maxActive) && activeCount >= maxActive;
+});
 
 // Resolve the matched customer from picker, clientId, or clientName
 const activeCustomer = computed(() => {
@@ -127,6 +138,10 @@ const handleSubmit = async () => {
     formError.value = 'Project name is required.';
     return;
   }
+  if (!isEdit.value && form.value.status === 'active' && isFreeProjectLimitReached.value) {
+    showUpgradeModal.value = true;
+    return;
+  }
   isProcessing.value = true;
   formError.value = null;
 
@@ -141,7 +156,11 @@ const handleSubmit = async () => {
       router.push({ name: 'ProjectDetail', params: { id } });
     }
   } catch (err) {
-    formError.value = err.message || 'An error occurred.';
+    if (err.message && err.message.includes('Free plan limit')) {
+      showUpgradeModal.value = true;
+    } else {
+      formError.value = err.message || 'An error occurred.';
+    }
   } finally {
     isProcessing.value = false;
   }
@@ -441,6 +460,13 @@ const cancel = () => {
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <UpgradeModal
+      v-model="showUpgradeModal"
+      title="Free Active Project Limit Reached"
+      message="Your Free plan includes 1 active project at a time. Upgrade to Pro ($12/mo) for unlimited active projects, receipt photo capture, and automated payment reminders."
+      cta-text="Upgrade to Pro ($12/mo)"
+    />
 
   </div>
 </template>

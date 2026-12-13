@@ -25,10 +25,10 @@
         ></v-icon>
         <div class="flex-grow-1 mb-5 mb-sm-0">
           <h3 class="text-h6 font-weight-bold text-white mb-1">
-            Unlock Pro Features!
+            Unlock Pro ($12/mo) &amp; Team ($29/mo)
           </h3>
           <p class="text-body-1 text-white opacity-80 mb-0">
-            Unlock unlimited invoices per month, receipt photo capture, auto-reminders, and 0.25% fees.
+            Get unlimited invoices &amp; projects, receipt photo capture, automated payment reminders, crew seats, and lower 0.25% / 0.20% fees.
           </p>
         </div>
         <v-btn

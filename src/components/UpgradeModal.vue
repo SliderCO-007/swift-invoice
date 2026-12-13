@@ -7,34 +7,33 @@
         </v-avatar>
       </div>
 
-      <h2 class="text-h5 font-weight-bold text-slate-900 mb-2">Free Invoice Limit Reached</h2>
+      <h2 class="text-h5 font-weight-bold text-slate-900 mb-2">{{ title }}</h2>
 
       <p class="text-body-1 text-grey-darken-1 mb-5">
-        You’ve created <strong>3 invoices this month</strong>, which is the maximum allowed on the Free Starter plan. Your 3 free invoices will automatically reset on the 1st of next month, or you can upgrade to Pro today for unlimited invoicing!
+        {{ message }}
       </p>
 
       <v-card variant="tonal" color="primary" class="pa-4 mb-6 text-left rounded-lg feature-highlights-card">
         <div class="d-flex align-center mb-2">
           <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
-          <span class="text-body-2 font-weight-medium text-slate-800">Unlimited Monthly Invoices & Receipts</span>
+          <span class="text-body-2 font-weight-medium text-slate-800">Unlimited Monthly Invoices &amp; Active Projects</span>
         </div>
         <div class="d-flex align-center mb-2">
           <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
-          <span class="text-body-2 font-weight-medium text-slate-800">Direct Email & Text-2-Pay SMS Delivery</span>
-        </div>
-        <div class="d-flex align-center mb-2">
-          <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
-          <span class="text-body-2 font-weight-medium text-slate-800">Reduced 0.25% ScanGo Fee</span>
+          <span class="text-body-2 font-weight-medium text-slate-800">Lower Platform Fees: 0.25% on Pro &bull; 0.20% on Team</span>
         </div>
         <div class="d-flex align-center mb-2">
           <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
           <span class="text-body-2 font-weight-medium text-slate-800">Automated Payment Reminders (3d before, due date, 7d overdue)</span>
         </div>
+        <div class="d-flex align-center mb-2">
+          <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
+          <span class="text-body-2 font-weight-medium text-slate-800">Receipt Photo Capture &amp; Job Expense Storage</span>
+        </div>
         <div class="d-flex align-center">
           <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
-          <span class="text-body-2 font-weight-medium text-slate-800">Expense Photo Scanning & Custom Branding</span>
+          <span class="text-body-2 font-weight-medium text-slate-800">Up to 2 Seats on Pro &bull; Unlimited Crew Seats on Team ($29/mo)</span>
         </div>
-
       </v-card>
 
       <div class="d-flex flex-column flex-sm-row gap-3 justify-center">
@@ -48,7 +47,7 @@
           @click="$emit('update:modelValue', false)"
         >
           <v-icon start class="mr-1">mdi-rocket-launch</v-icon>
-          Upgrade to Pro ($9/mo)
+          {{ ctaText }}
         </v-btn>
         <v-btn
           variant="text"
@@ -70,6 +69,18 @@ defineProps({
   modelValue: {
     type: Boolean,
     default: false
+  },
+  title: {
+    type: String,
+    default: 'Free Invoice Limit Reached'
+  },
+  message: {
+    type: String,
+    default: 'You’ve created 3 invoices this month, which is the maximum allowed on the Free plan. Your 3 free invoices automatically reset on the 1st of next month, or upgrade to Pro ($12/mo) for unlimited invoicing!'
+  },
+  ctaText: {
+    type: String,
+    default: 'Upgrade to Pro ($12/mo)'
   }
 });
 

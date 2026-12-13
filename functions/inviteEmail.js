@@ -2,6 +2,7 @@ const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { defineString } = require("firebase-functions/params");
 const { Resend } = require("resend");
 const admin = require("firebase-admin");
+const { getTierConfig } = require("./planTiers");
 
 const resendApiKey = defineString("RESEND_API_KEY");
 
@@ -28,7 +29,32 @@ exports.sendInviteEmail = onDocumentCreated({ document: "invitations/{inviteId}"
         if (inviterId) {
             const inviterDoc = await db.collection("users").doc(inviterId).get();
             if (inviterDoc.exists) {
-                inviterName = inviterDoc.data().name || inviterDoc.data().email || inviterName;
+                const inviterData = inviterDoc.data();
+                inviterName = inviterData.name || inviterData.email || inviterName;
+
+                // Enforce backend seat limits: Free = 0 invites (1 seat owner-only), Pro = 1 invite (2 seats), Team = unlimited
+                const tierConfig = getTierConfig(inviterData);
+                if (tierConfig.maxInvitedSeats === 0) {
+                    console.warn(`Blocked invite email from Free tier user ${inviterId}; removing unauthorized invitation.`);
+                    await snapshot.ref.delete();
+                    return;
+                }
+                if (Number.isFinite(tierConfig.maxInvitedSeats) && inviteData.orgId) {
+                    const membersSnap = await db.collection("users")
+                        .where("orgId", "==", inviteData.orgId)
+                        .get();
+                    const activeMembersCount = membersSnap.docs.filter((d) => d.data().role !== "owner").length;
+                    const pendingInvitesSnap = await db.collection("invitations")
+                        .where("orgId", "==", inviteData.orgId)
+                        .where("status", "==", "pending")
+                        .get();
+                    // Current invitation doc is already included in pendingInvitesSnap
+                    if (activeMembersCount + pendingInvitesSnap.size > tierConfig.maxInvitedSeats) {
+                        console.warn(`Blocked invite email exceeding ${tierConfig.label} seat limit for org ${inviteData.orgId}; removing invitation.`);
+                        await snapshot.ref.delete();
+                        return;
+                    }
+                }
             }
         }
 

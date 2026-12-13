@@ -172,7 +172,7 @@ const sections = [
     steps: [
       {
         title: 'Create a New Project',
-        desc: 'Navigate to the **Projects** page (fully unlocked for all users) and click **"New Project"**. Specify customer name, description, and **Default Hourly Rate**.'
+        desc: 'Navigate to the **Projects** page (**1 active project included on Free; unlimited projects on Pro & Team**) and click **"New Project"**. Specify customer name, description, and **Default Hourly Rate**.'
       },
       {
         title: 'Log Hours (Time Entries)',
@@ -180,7 +180,7 @@ const sections = [
       },
       {
         title: 'Log Expenses & Receipts',
-        desc: 'Click **"Add Expense"**, select an **Expense Category**, enter the amount, and optionally upload a **Receipt Photo** which will save securely.'
+        desc: 'Click **"Add Expense"**, select an **Expense Category**, and enter the amount. On **Pro & Team plans**, snap or upload a **Receipt Photo** right from your phone to save securely with the job.'
       },
       {
         title: 'Cascading Deletion (Owners Only)',
@@ -223,12 +223,12 @@ const sections = [
     color: '#E65100', // Deep orange
     steps: [
       {
-        title: 'Invite Team Members (1 Free Seat Included)',
-        desc: 'Organization Owners can navigate to **Team Settings** under the User Menu. **Free Starter accounts include 1 team member seat for $0**, allowing you to collaborate on projects without upgrading. Pro & Agency plans include **unlimited team seats**.'
+        title: 'Invite Crew & Team Members',
+        desc: 'Organization Owners can navigate to **Team Settings** under the User Menu. **Free** accounts include **1 seat (owner only)**, **Pro ($12/mo)** includes **up to 2 seats (owner + 1 member)**, and **Team ($29/mo)** includes **unlimited crew seats**.'
       },
       {
         title: 'Manage Invitations & Seat Usage',
-        desc: 'Track active members, seat counters (e.g. "0 of 1 Free Team Seat Used"), and pending invitations in Team Settings. Owners can cancel or revoke any pending invitations instantly.'
+        desc: 'Track active members, live seat counters (e.g. "2 of 2 Seats Used (Pro Plan)" or "Unlimited Crew Seats (Team Plan)"), and pending invitations in Team Settings. Owners can cancel or revoke any pending invitations instantly.'
       },
       {
         title: 'Member Role Restrictions',

@@ -3,6 +3,7 @@ const admin = require("firebase-admin");
 const { Resend } = require("resend");
 const { defineString } = require("firebase-functions/params");
 const { getUnsubscribeUrl } = require("./unsubscribeHelper");
+const { getWeeklyCashFlowTip, renderWeeklyCashFlowTipHtml } = require("./weeklyReportTips");
 
 const resendApiKey = defineString("RESEND_API_KEY");
 
@@ -45,12 +46,14 @@ const buildWeeklyReportEmail = ({
   totalPaid,
   totalDue,
   totalOverdue,
-  hasActivity
+  hasActivity,
+  now = new Date()
 }) => {
   const userName = user.name || "Customer";
   const unsubscribeUrl = getUnsubscribeUrl(userId);
 
   let contentHtml = "";
+  let selectedTipId = null;
 
   if (hasActivity) {
     const paidItemsHtml = paidLastWeek.length > 0
@@ -132,6 +135,8 @@ const buildWeeklyReportEmail = ({
     `;
   } else {
     // "All Caught Up" + Smart Re-engagement Summary
+    const selectedTip = getWeeklyCashFlowTip({ user, now });
+    selectedTipId = selectedTip.id;
     contentHtml = `
       <div style="background-color: #1e293b; padding: 32px 24px; border-radius: 12px; margin: 24px 0; border: 1px solid rgba(255,255,255,0.06); text-align: center;">
         <div style="font-size: 40px; margin-bottom: 12px;">🎉</div>
@@ -139,13 +144,7 @@ const buildWeeklyReportEmail = ({
         <p style="color: #94a3b8; font-size: 15px; margin: 0 0 20px 0; line-height: 1.6;">
           No client invoices were paid, no balances are overdue, and no invoices are currently due in the upcoming 7 days.
         </p>
-        
-        <div style="background: rgba(96, 165, 250, 0.08); border: 1px solid rgba(96, 165, 250, 0.2); border-radius: 8px; padding: 18px; text-align: left; margin: 16px 0 24px 0;">
-          <p style="color: #60a5fa; font-size: 12px; font-weight: 700; margin: 0 0 6px 0; text-transform: uppercase; letter-spacing: 0.5px;">💡 Weekly Cash Flow Pro-Tip</p>
-          <p style="color: #e2e8f0; font-size: 14px; line-height: 1.6; margin: 0;">
-            Invoices with clear, itemized line descriptions are <strong>3x less likely</strong> to be delayed by client questions. Adding brief project details and due dates upfront helps clients approve and pay faster!
-          </p>
-        </div>
+        ${renderWeeklyCashFlowTipHtml({ user, now, tip: selectedTip })}
 
         <a href="https://scangoinvoice.com/invoice/new" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 15px;">
           + Create New Invoice
@@ -167,7 +166,7 @@ const buildWeeklyReportEmail = ({
           Never chase late payments manually again. ScanGo Pro sends automated email reminders before and after due dates, captures receipt expenses with AI, and tracks billable hours.
         </p>
         <a href="https://scangoinvoice.com/pricing" style="display: inline-block; background: #3b82f6; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 13.5px;">
-          Upgrade to Pro ($9/mo) &rarr;
+          Upgrade to Pro ($12/mo) &rarr;
         </a>
       </div>
     `;
@@ -230,7 +229,7 @@ const buildWeeklyReportEmail = ({
     emailSubject = "Your Weekly Invoice Report 📊";
   }
 
-  return { emailSubject, emailHtml, unsubscribeUrl };
+  return { emailSubject, emailHtml, unsubscribeUrl, selectedTipId };
 };
 
 /**
@@ -313,55 +312,38 @@ exports.sendWeeklyReport = onSchedule({
   for (const item of eligibleUsers) {
     const { userDoc, user, userId } = item;
     const isSubscribed = user.subscriptionStatus === 'active';
+    const orgId = user.orgId || userId;
 
-    let paidLastWeekSnapshot;
-    let unpaidSnapshot;
-
+    let orgInvoicesSnapshot;
     try {
-      paidLastWeekSnapshot = await admin.firestore().collection("invoices")
-        .where("userId", "==", userId)
-        .where("status", "==", "paid")
-        .where("paidAt", ">=", oneWeekAgo)
-        .where("paidAt", "<=", today)
+      orgInvoicesSnapshot = await admin.firestore().collection("invoices")
+        .where("orgId", "==", orgId)
         .get();
     } catch (error) {
-      console.error(`Error fetching paid invoices for user ${userId}:`, error);
-      paidLastWeekSnapshot = { docs: [] };
+      console.error(`Error fetching invoices for org ${orgId} (user ${userId}):`, error);
+      orgInvoicesSnapshot = { docs: [] };
     }
 
-    try {
-      unpaidSnapshot = await admin.firestore().collection("invoices")
-        .where("userId", "==", userId)
-        .where("status", "in", ["pending", "Pending", "overdue", "Overdue", "sent", "Sent"])
-        .get();
-    } catch (error) {
-      console.error(`Error fetching unpaid invoices with IN query for user ${userId}:`, error);
-      try {
-        const allInvoicesSnapshot = await admin.firestore().collection("invoices")
-          .where("userId", "==", userId)
-          .get();
-        unpaidSnapshot = {
-          docs: allInvoicesSnapshot.docs.filter(d => {
-            const s = (d.data().status || '').toLowerCase();
-            return s === 'pending' || s === 'overdue' || s === 'sent';
-          })
-        };
-      } catch (fallbackErr) {
-        console.error(`Fallback invoice query failed for user ${userId}:`, fallbackErr);
-        unpaidSnapshot = { docs: [] };
-      }
-    }
-
-    const paidLastWeek = paidLastWeekSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    const paidLastWeek = [];
     const overdueInvoices = [];
     const dueThisWeek = [];
 
-    for (const doc of unpaidSnapshot.docs) {
+    for (const doc of orgInvoicesSnapshot.docs) {
       const data = doc.data();
       const invoiceId = doc.id;
       const status = (data.status || '').toLowerCase();
 
-      if (status === 'draft' || status === 'estimate' || status === 'paid') continue;
+      if (status === 'draft' || status === 'estimate') continue;
+
+      if (status === 'paid') {
+        const paidAtObj = parseDate(data.paidAt);
+        if (paidAtObj && paidAtObj >= oneWeekAgo && paidAtObj <= today) {
+          paidLastWeek.push({ id: invoiceId, ...data });
+        }
+        continue;
+      }
+
+      if (status !== 'pending' && status !== 'overdue' && status !== 'sent') continue;
 
       const dueDateObj = parseDate(data.dueDate);
       const formattedDueDate = dueDateObj ? toYYYYMMDD(dueDateObj) : (typeof data.dueDate === 'string' ? data.dueDate : '');
@@ -445,7 +427,7 @@ exports.sendWeeklyReport = onSchedule({
       break;
     }
 
-    const { emailSubject, emailHtml, unsubscribeUrl } = buildWeeklyReportEmail(candidate);
+    const { emailSubject, emailHtml, unsubscribeUrl, selectedTipId } = buildWeeklyReportEmail({ ...candidate, now: today });
 
     try {
       await resend.emails.send({
@@ -460,13 +442,19 @@ exports.sendWeeklyReport = onSchedule({
       });
 
       // Update Firestore timestamp to mark report sent for this weekly cycle
-      await candidate.userDoc.ref.update({
+      // Preserve lastWeeklyReportTipId on active weeks so future "All Caught Up" emails never repeat back-to-back
+      const updatePayload = {
         lastWeeklyReportSentAt: admin.firestore.FieldValue.serverTimestamp(),
         lastWeeklyReportStatus: candidate.hasActivity ? 'activity' : 'all_caught_up'
-      });
+      };
+      if (selectedTipId) {
+        updatePayload.lastWeeklyReportTipId = selectedTipId;
+      }
+      await candidate.userDoc.ref.update(updatePayload);
 
       sentCount++;
-      console.log(`[WeeklyReport] Delivered (${candidate.hasActivity ? 'active' : 'all_caught_up'}) to ${candidate.user.email} [${sentCount}/${DAILY_BATCH_LIMIT}]`);
+      const statusLabel = candidate.hasActivity ? 'active' : `all_caught_up:${selectedTipId}`;
+      console.log(`[WeeklyReport] Delivered (${statusLabel}) to ${candidate.user.email} [${sentCount}/${DAILY_BATCH_LIMIT}]`);
 
       // Throttle between emails to prevent burst rate limits
       await sleep(THROTTLE_MS);

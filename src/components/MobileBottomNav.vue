@@ -5,6 +5,7 @@ import { currentUser, userProfile, useAuth } from '../composables/useAuth';
 import { useMobileNav } from '../composables/useMobileNav';
 import UpgradeModal from './UpgradeModal.vue';
 import VoiceInvoiceModal from './VoiceInvoiceModal.vue';
+import { getPlanTier } from '../utils/planLimits';
 
 const router = useRouter();
 const route = useRoute();
@@ -28,7 +29,15 @@ const isAuthenticated = computed(() => !!currentUser.value);
 const user = computed(() => currentUser.value);
 const profile = computed(() => userProfile.value);
 
-const isFreePlan = computed(() => profile.value?.subscriptionStatus === 'free');
+const planBadgeLabel = computed(() => {
+  if (profile.value?.role === 'member') return 'Crew Member';
+  const tier = getPlanTier(profile.value);
+  if (tier === 'team') return 'Team Plan';
+  if (tier === 'pro') return 'Pro Plan';
+  return 'Free Plan';
+});
+
+const isFreePlan = computed(() => getPlanTier(profile.value) === 'free');
 const invoiceLimitReached = computed(() => {
   if (!isFreePlan.value) return false;
   const currentMonth = new Date().toISOString().slice(0, 7);
@@ -286,7 +295,7 @@ const handleLogout = async () => {
               <span class="profile-email d-block text-truncate font-weight-bold">{{ user?.email }}</span>
               <span class="profile-badge">
                 <v-icon icon="mdi-shield-check" size="14" class="mr-1"></v-icon>
-                {{ profile?.role === 'member' ? 'Team Member' : (profile?.subscriptionStatus === 'active' ? 'Pro Member' : 'Free Starter') }}
+                {{ planBadgeLabel }}
               </span>
             </div>
           </div>

@@ -58,6 +58,8 @@ exports.resetMonthlyInvoiceCounts = monthlyReset.resetMonthlyInvoiceCounts;
 const parseVoiceInvoice = require("./parseVoiceInvoice");
 exports.parseVoiceInvoice = parseVoiceInvoice.parseVoiceInvoice;
 
+const { resolvePlanFromPriceId } = require("./planTiers");
+
 
 
 /**
@@ -72,7 +74,7 @@ exports.createCheckoutSession = onCall({ enforceAppCheck: false }, async (reques
   }
 
   const stripe = require("stripe")(stripeSecretKey.value());
-  const { priceId, successUrl, cancelUrl } = data;
+  const { priceId, planTier: requestedTier, billingCycle: requestedCycle, successUrl, cancelUrl } = data;
 
   // Validate required parameters
   if (!priceId) {
@@ -81,6 +83,11 @@ exports.createCheckoutSession = onCall({ enforceAppCheck: false }, async (reques
   if (!successUrl || !cancelUrl) {
     throw new HttpsError('invalid-argument', 'Both a success and cancel URL are required.');
   }
+
+  // Prefer server-configured Price ID mapping to prevent client-side tier spoofing
+  const mappedPlan = resolvePlanFromPriceId(priceId);
+  const resolvedTier = mappedPlan?.planTier || (requestedTier === 'team' ? 'team' : 'pro');
+  const resolvedCycle = mappedPlan?.billingCycle || (requestedCycle === 'yearly' ? 'yearly' : 'monthly');
 
   try {
     const session = await stripe.checkout.sessions.create({
@@ -94,6 +101,20 @@ exports.createCheckoutSession = onCall({ enforceAppCheck: false }, async (reques
       success_url: successUrl,
       cancel_url: cancelUrl,
       customer_email: auth.token.email,
+      metadata: {
+        uid: auth.uid,
+        planTier: resolvedTier,
+        billingCycle: resolvedCycle,
+        priceId,
+      },
+      subscription_data: {
+        metadata: {
+          uid: auth.uid,
+          planTier: resolvedTier,
+          billingCycle: resolvedCycle,
+          priceId,
+        },
+      },
     });
 
     return { id: session.id, url: session.url };
@@ -135,21 +156,91 @@ exports.stripeWebhook = onRequest(async (req, res) => {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
+  const resolveTierFromStripeContext = (priceId, metadata = {}) => {
+    const mapped = resolvePlanFromPriceId(priceId);
+    if (mapped) return mapped;
+    const planTier = metadata?.planTier === 'team' ? 'team' : 'pro';
+    const billingCycle = metadata?.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+    return { planTier, billingCycle };
+  };
+
   const handleCheckoutSessionCompleted = async (session) => {
-    const uid = session.client_reference_id;
+    const uid = session.client_reference_id || session.metadata?.uid;
     if (!uid) {
       console.warn("Webhook received checkout.session.completed without a client_reference_id (uid).");
       return;
     }
     try {
+      let priceId = session.metadata?.priceId || null;
+      let subscriptionMetadata = session.metadata || {};
+
+      if (session.subscription) {
+        try {
+          const subscription = await stripe.subscriptions.retrieve(session.subscription);
+          priceId = subscription.items?.data?.[0]?.price?.id || priceId;
+          subscriptionMetadata = { ...subscriptionMetadata, ...(subscription.metadata || {}) };
+        } catch (subErr) {
+          console.warn(`Could not retrieve subscription ${session.subscription} during checkout webhook:`, subErr.message);
+        }
+      }
+
+      const { planTier, billingCycle } = resolveTierFromStripeContext(priceId, subscriptionMetadata);
+
       await db.collection('users').doc(uid).update({
         subscriptionStatus: 'active',
+        planTier,
+        billingCycle,
+        stripePriceId: priceId,
         stripeCustomerId: session.customer,
         stripeSubscriptionId: session.subscription
       });
-      console.log(`Successfully activated subscription for user: ${uid}`);
+      console.log(`Successfully activated ${planTier} (${billingCycle}) subscription for user: ${uid}`);
     } catch (dbError) {
       console.error(`Database error activating subscription for user ${uid}:`, dbError);
+    }
+  };
+
+  const handleSubscriptionUpdated = async (subscription) => {
+    try {
+      const stripeCustomerId = subscription.customer;
+      const priceId = subscription.items?.data?.[0]?.price?.id || subscription.metadata?.priceId || null;
+      const isActive = subscription.status === 'active' || subscription.status === 'trialing';
+      const resolved = resolveTierFromStripeContext(priceId, subscription.metadata);
+
+      const updatePayload = isActive
+        ? {
+            subscriptionStatus: 'active',
+            planTier: resolved.planTier,
+            billingCycle: resolved.billingCycle,
+            stripePriceId: priceId,
+            stripeSubscriptionId: subscription.id,
+          }
+        : {
+            subscriptionStatus: 'free',
+            planTier: 'free',
+            billingCycle: null,
+            stripePriceId: null,
+          };
+
+      let userDocs = [];
+      const usersQuery = db.collection('users').where('stripeCustomerId', '==', stripeCustomerId);
+      const userSnapshot = await usersQuery.get();
+      if (!userSnapshot.empty) {
+        userDocs = userSnapshot.docs;
+      } else if (subscription.metadata?.uid) {
+        const directDoc = await db.collection('users').doc(subscription.metadata.uid).get();
+        if (directDoc.exists) userDocs = [directDoc];
+      }
+
+      if (userDocs.length === 0) {
+        console.warn(`Could not find user for subscription update (customer: ${stripeCustomerId})`);
+        return;
+      }
+
+      await Promise.all(userDocs.map((doc) => doc.ref.update(updatePayload)));
+      console.log(`Updated subscription for Stripe customer ${stripeCustomerId} -> ${updatePayload.subscriptionStatus}/${updatePayload.planTier}`);
+    } catch (err) {
+      console.error(`Database error updating subscription for customer ${subscription.customer}:`, err);
     }
   };
 
@@ -166,7 +257,12 @@ exports.stripeWebhook = onRequest(async (req, res) => {
 
       // Fix: Await all updates instead of unhandled Promise execution in forEach
       const updatePromises = userSnapshot.docs.map((doc) =>
-        doc.ref.update({ subscriptionStatus: 'free' })
+        doc.ref.update({
+          subscriptionStatus: 'free',
+          planTier: 'free',
+          billingCycle: null,
+          stripePriceId: null,
+        })
       );
 
       await Promise.all(updatePromises);
@@ -180,6 +276,9 @@ exports.stripeWebhook = onRequest(async (req, res) => {
     switch (event.type) {
       case 'checkout.session.completed':
         await handleCheckoutSessionCompleted(event.data.object);
+        break;
+      case 'customer.subscription.updated':
+        await handleSubscriptionUpdated(event.data.object);
         break;
       case 'customer.subscription.deleted':
         await handleSubscriptionDeleted(event.data.object);

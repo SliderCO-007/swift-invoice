@@ -6,8 +6,12 @@ import { useItems } from '../composables/useItems';
 import { currentUser, userProfile } from '../composables/useAuth';
 import { useOrganization } from '../composables/useOrganization';
 import ReceiptViewer from './ReceiptViewer.vue';
+import UpgradeModal from './UpgradeModal.vue';
+import { canUploadReceiptPhotos } from '../utils/planLimits';
 
 const isOwner = computed(() => userProfile.value?.role === 'owner');
+const allowReceiptPhotos = computed(() => canUploadReceiptPhotos(userProfile.value));
+const showReceiptUpgradeModal = ref(false);
 const { teamMembers } = useOrganization();
 
 const assignedMembersNames = computed(() => {
@@ -405,8 +409,11 @@ onUnmounted(() => { stopEntries(); stopItems(); });
             </div>
             <!-- Receipt upload & rename -->
             <div class="mt-3">
-              <label class="field-label">Receipt Photo (optional)</label>
-              <div class="d-flex align-center flex-wrap" style="gap: 0.5rem;">
+              <label class="field-label d-flex align-center">
+                <span>Receipt Photo (optional)</span>
+                <v-chip v-if="!allowReceiptPhotos" color="amber-accent-3" size="x-small" variant="flat" class="ml-2 font-weight-bold text-slate-950">PRO</v-chip>
+              </label>
+              <div v-if="allowReceiptPhotos" class="d-flex align-center flex-wrap" style="gap: 0.5rem;">
                 <label class="receipt-upload-btn">
                   <v-icon icon="mdi-camera-outline" class="mr-1" />
                   {{ receiptFile ? 'Change Photo' : 'Upload / Take Photo' }}
@@ -414,6 +421,18 @@ onUnmounted(() => { stopEntries(); stopItems(); });
                 </label>
                 <v-btn v-if="receiptFile" size="small" variant="text" color="red-lighten-3" @click="clearReceiptFile">
                   <v-icon icon="mdi-close" size="14" class="mr-1" /> Remove
+                </v-btn>
+              </div>
+              <div v-else class="d-flex align-center flex-wrap" style="gap: 0.5rem;">
+                <v-btn
+                  size="small"
+                  variant="outlined"
+                  color="amber-accent-3"
+                  prepend-icon="mdi-lock-outline"
+                  class="receipt-upgrade-btn"
+                  @click="showReceiptUpgradeModal = true"
+                >
+                  Upgrade to Pro to Attach Receipt Photos
                 </v-btn>
               </div>
 
@@ -554,6 +573,14 @@ onUnmounted(() => { stopEntries(); stopItems(); });
 
     <!-- Receipt lightbox -->
     <ReceiptViewer v-model="receiptViewer.show" :receipt-url="receiptViewer.url" :receipt-name="receiptViewer.name" />
+
+    <!-- Pro upgrade modal for receipt photos -->
+    <UpgradeModal
+      v-model="showReceiptUpgradeModal"
+      title="Unlock Receipt Photo Capture"
+      message="Snap and store job-site material receipts right from your phone on Pro ($12/mo) or Team ($29/mo), plus get unlimited active projects and automated payment reminders."
+      cta-text="Upgrade to Pro ($12/mo)"
+    />
   </div>
 </template>
 
@@ -594,6 +621,25 @@ onUnmounted(() => { stopEntries(); stopItems(); });
 /* Receipt upload & rename */
 .receipt-upload-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(255,255,255,0.07); border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; padding: 0.5rem 1rem; font-size: 0.85rem; color: #94a3b8; cursor: pointer; transition: all 0.2s; }
 .receipt-upload-btn:hover { background: rgba(255,255,255,0.12); color: #e2e8f0; }
+.receipt-upgrade-btn {
+  height: auto !important;
+  min-height: 32px;
+  max-width: 100%;
+  flex-shrink: 1;
+  padding: 6px 12px !important;
+}
+.receipt-upgrade-btn :deep(.v-btn__prepend) {
+  flex-shrink: 0;
+  margin-inline: 0 6px;
+}
+.receipt-upgrade-btn :deep(.v-btn__content) {
+  min-width: 0;
+  justify-content: flex-start;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  text-align: left;
+  line-height: 1.35;
+}
 .hidden-input { display: none; }
 .receipt-rename-group { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 0.75rem; }
 .receipt-preview { margin-top: 0.75rem; cursor: pointer; display: inline-block; }

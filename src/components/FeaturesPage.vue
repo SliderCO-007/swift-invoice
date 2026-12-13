@@ -121,7 +121,7 @@
                 <li><v-icon color="primary" class="mr-2">mdi-check-circle</v-icon>Capture expense receipts with your phone camera</li>
                 <li><v-icon color="primary" class="mr-2">mdi-check-circle</v-icon>One-click conversion to a pre-filled invoice</li>
               </ul>
-              <v-chip color="success" variant="tonal" size="small" class="mt-4" prepend-icon="mdi-lock-outline">Monthly &amp; Annual plans</v-chip>
+              <v-chip color="success" variant="tonal" size="small" class="mt-4" prepend-icon="mdi-check-decagram">1 Active Project Free &bull; Unlimited &amp; Receipt Photos on Pro &amp; Team</v-chip>
             </div>
             <div class="feature-image">
               <div class="flow-diagram">

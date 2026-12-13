@@ -1,6 +1,7 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const admin = require("firebase-admin");
 const { defineString } = require("firebase-functions/params");
+const { getPlatformFeeRate } = require("./planTiers");
 
 const stripeSecretKey = defineString("STRIPE_SECRET_KEY");
 
@@ -442,9 +443,9 @@ exports.createInvoicePaymentSession = onCall({ enforceAppCheck: false }, async (
     const totalAmount = subtotal + taxAmount;
     const totalAmountCents = Math.round(totalAmount * 100);
 
-    // Calculate application fee based on subscription tier: 0.50% for free starter, 0.25% for active Pro subscribers
-    const isPro = userDoc.data()?.subscriptionStatus === 'active';
-    const feeRate = isPro ? 0.0025 : 0.0050;
+    // Calculate application fee based on subscription tier:
+    // Free: 0.50% (0.0050), Pro: 0.25% (0.0025), Team: 0.20% (0.0020)
+    const feeRate = getPlatformFeeRate(userDoc.data());
     const applicationFeeAmount = Math.round(totalAmountCents * feeRate);
 
 

@@ -3235,3 +3235,60 @@ Set the **Corporate** template (`corporate`) as the default invoice design for n
 ### Key Changes
 - **[MODIFY] `src/components/InvoiceEditor.vue`** — Updated `createFreshInvoice()` default `style` from `'classic'` to `'corporate'` so all new invoices (including sample and prefilled invoices without a custom `defaultStyle` setting) start with the Corporate template selected and the brand theme color picker visible.
 - **Preserved Behavior:** Kept the existing template radio button ordering (`Classic`, `Modern`, `Corporate`, `Solid`, `Creative Sidebar`, `Tech Grid`) in both `InvoiceEditor.vue` and `InvoiceView.vue`, and retained the `Classic` fallback in `InvoiceView.vue` for legacy invoices missing a saved `style` field.
+
+
+
+## Weekly "All Caught Up" Email Rotating Onboarding & Stripe Pro-Tips (v138)
+
+### Purpose
+Urge inactive ("All Caught Up") users who have not yet registered and enabled their Stripe payment account (`chargesEnabled !== true`) to complete onboarding and activate Stripe Express payments, using a weekly rotating pool of tips under the existing **💡 Weekly Cash Flow Pro-Tip** heading so repeat recipients see a fresh message each week. Users who have already enabled Stripe receive a separate weekly rotating pool of actionable cash-flow and product tips.
+
+### Key Changes
+- **[NEW] `functions/weeklyReportTips.js`** — Shared single source of truth for "All Caught Up" weekly tips:
+  - Uses a Monday-anchored `America/Chicago` week index (`getRotationWeekIndex`) so Monday/Tuesday/Wednesday overflow runs stay on the same weekly tip and automatically advance each Monday.
+  - **Onboarding & Stripe Activation Pool (`chargesEnabled !== true`):** 4 weekly rotating tips highlighting Scan-to-Pay QR codes, in-person "Show QR to Pay", instant online checkout & direct payouts, and completing business branding + verified payments. Includes direct action links to `/onboarding` for unconnected users and `/settings#stripe-connect` (with verification/resume copy) for users with a pending `stripeConnectAccountId`.
+  - **Stripe-Enabled Pool (`chargesEnabled === true`):** 4 weekly rotating tips covering itemized line descriptions, AI Voice-to-Invoice, in-person "Show QR to Pay", and Projects time/expense tracking.
+- **[MODIFY] `functions/weeklyReport.js` & `functions/previewReport.js`** — Replaced duplicated static tip markup with `renderWeeklyCashFlowTipHtml({ user, now })` so live scheduled emails and preview emails stay identical, and aligned invoice lookups to query by `orgId` (`user.orgId || userId`) in a single pass matching `src/composables/useInvoices.js` (also backfilled `orgId` on all 7 legacy invoices in Firestore so Dashboard and report emails never drift out of sync).
+- **[MODIFY] `scripts/test_weekly_report.cjs`** — Added unit tests covering 4-week rotation, wrap-around, same-week Tuesday/Wednesday stability, pending-verification CTA routing, and Stripe-enabled tip selection.
+
+
+## 3-Tier ICP-Aligned Pricing, Feature Gating & Backend Tier Architecture
+
+### Purpose
+Realigned ScanGo Invoice's pricing page, packaging, and backend enforcement around the core ICP documented in [ICP.md](file:///C:/Users/curth/git/swift-invoice/ICP.md) (**Field-First Owner-Operators & Growing 2–10+ Person Crews**). Replaced the 2-tier Monthly/Yearly split with a 3-tier model plus a Monthly/Yearly billing toggle (2 months free):
+- **Free (`$0/mo`):** 3 invoices/mo, 1 active project, 1 seat (owner only), 0.50% Stripe Connect platform fee, AI Voice-to-Invoice & Text-2-Pay SMS included.
+- **Pro (`$12/mo` or `$120/yr`):** Unlimited invoices & active projects, 0.25% platform fee, up to 2 seats (owner + 1 member), automated payment reminders, receipt photo capture, advanced reports & CSV export.
+- **Team (`$29/mo` or `$290/yr`):** Unlimited crew seats, lowest 0.20% platform fee, VIP priority support & crew onboarding.
+
+### Modified & Added Files
+- **Backend:**
+  - `functions/planTiers.js` (new): Single source of truth for tier config, platform fees (`0.50% / 0.25% / 0.20%`), seat limits (`0 / 1 / Infinity` invited members), and Stripe Price ID mapping (`STRIPE_PRICE_*` params). Legacy `subscriptionStatus === 'active'` users default to `pro`.
+  - `functions/index.js`: Updated `createCheckoutSession` and `stripeWebhook` (`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`) to persist `planTier`, `billingCycle`, and `stripePriceId`.
+  - `functions/stripeConnect.js`: Updated `createInvoicePaymentSession` to compute application fee via `getPlatformFeeRate(userData)`.
+  - `functions/inviteEmail.js` & `firestore.rules`: Enforced Free (0 invites), Pro (1 invite), and Team (unlimited) seat limits server-side.
+  - `functions/weeklyReport.js` & `functions/previewReport.js`: Updated Pro upsell CTA to `$12/mo`.
+- **Frontend:**
+  - `src/utils/planLimits.js` (new): Frontend tier helper and `VITE_STRIPE_PRICE_*` env var lookup.
+  - `src/components/PricingPage.vue`: Redesigned with Monthly/Yearly toggle, 3 true tiers (Free / Pro / Team), ICP-focused copy, delta feature lists, embedded `StripeTrustBadge` + `TrustpilotWidget`, and 4-item fee/crew FAQ accordion.
+  - `src/composables/useOrganization.js` & `src/components/TeamSettings.vue`: Updated seat limits and UI banners for Free (1 seat), Pro (2 seats), and Team (unlimited).
+  - `src/composables/useProjects.js`, `src/components/ProjectsView.vue`, `src/components/ProjectEditor.vue`, `src/components/ProjectDetail.vue`: Enforced 1 active project on Free and gated receipt photo capture to Pro/Team (plus invited crew members).
+  - `src/components/UpgradeModal.vue`, `src/components/UpgradePrompt.vue`, `src/components/FeaturesPage.vue`, `src/components/UserGuidePage.vue`, `src/assets/reviews.json`, `.env.example`: Reconciled all pricing, feature gating, testimonial, and Stripe Price ID documentation.
+
+
+## Weekly "All Caught Up" Email Per-User Anti-Repeat Tip Guard (v139)
+
+### Purpose
+Guarantee that no user receives the same "All Caught Up" weekly cash-flow/onboarding pro-tip twice in a row—even if they return to an "All Caught Up" week after a 4-week gap of active invoicing—and ensure live production Cloud Functions (`sendWeeklyReport` and `sendPreviewReport`) run the rotating tip system.
+
+### Key Changes
+- **[MODIFY] `functions/weeklyReportTips.js`** — Updated `getWeeklyCashFlowTip` to inspect `user.lastWeeklyReportTipId` and advance `(tipIndex + 1) % pool.length` whenever the weekly slot matches the tip that user last received. Allowed `renderWeeklyCashFlowTipHtml` to accept an optional pre-resolved `tip` object so rendered HTML and persisted metadata stay strictly in sync.
+- **[MODIFY] `functions/weeklyReport.js`** — Updated `buildWeeklyReportEmail` to return `selectedTipId` (`null` on active weeks, tip ID on "All Caught Up" weeks). Persisted `lastWeeklyReportTipId` on the user document in Firestore whenever an "All Caught Up" email is delivered (preserving the previous value on active weeks) and included the tip ID in delivery logs (`all_caught_up:<tipId>`).
+- **[MODIFY] `scripts/test_weekly_report.cjs`** — Added unit tests validating `selectedTipId` reporting, 4-week gap collision avoidance for both Stripe-unconnected and Stripe-enabled pools, consecutive-week chain stability, and distinct Dec 8 vs. Dec 15 tips.
+
+## Responsive Receipt Upgrade Button Wrapping Fix (v140)
+
+### Purpose
+Prevent the "Upgrade to Pro to Attach Receipt Photos" `v-btn` in the Project Detail expense form from overflowing its left and right borders on narrow/mobile viewports.
+
+### Key Changes
+- **[MODIFY] `src/components/ProjectDetail.vue`** — Added the `.receipt-upgrade-btn` class and scoped styles (`height: auto`, `min-height: 32px`, `max-width: 100%`, `flex-shrink: 1`, vertical padding, non-shrinking prepend icon, and `white-space: normal` / `min-width: 0` on `.v-btn__content`) so the full label wraps cleanly inside the button border on mobile screens without affecting other buttons.

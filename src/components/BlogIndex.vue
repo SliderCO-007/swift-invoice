@@ -111,7 +111,7 @@
                 <span class="cta-badge">Get Started Free</span>
                 <h3 class="cta-title">Turn Tracked Work into Paid Invoices in 60 Seconds</h3>
                 <p class="cta-desc">
-                  Start sending on-site invoices with built-in Apple Pay, Google Pay, and Stripe QR codes. Includes 3 free invoices per month and unlimited projects.
+                  Start sending on-site invoices with built-in Apple Pay, Google Pay, and Stripe QR codes. Includes 3 free invoices per month and 1 active project.
                 </p>
               </div>
               <div class="cta-actions">
