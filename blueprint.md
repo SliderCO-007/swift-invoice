@@ -3301,3 +3301,11 @@ Point all "Getting Started" demo video references across the landing page and we
 ### Key Changes
 - **[MODIFY] `src/components/LandingPage.vue`** — Updated `youtubeId` from `q_ebv_earos` to `uWUYYAaZ8AE` for the privacy-enhanced `youtube-nocookie.com/embed` modal and changed the hero CTA label from `Watch 2-Min Demo` to `Watch Demo`.
 - **[MODIFY] `functions/welcomeEmail.js`** — Updated the Quick Start Guide video link to `https://youtu.be/uWUYYAaZ8AE` and removed the "2-Minute" / "2-Min" duration mentions from the heading, description, and button text.
+
+## Getting Started Video Announcement Email Script (v142)
+
+### Purpose
+Provide a reusable CLI email broadcast script to announce the new "Getting Started with ScanGo Invoice" YouTube walkthrough (`https://youtu.be/uWUYYAaZ8AE`) to registered account owners in safe batches of up to 100 recipients per run.
+
+### Key Changes
+- **[NEW] `scripts/send-getting-started-video-announcement.js`** — Follows the standard Resend + Firestore CLI dispatcher pattern with dynamic `.env` loading, `gcloud` OAuth Firestore authentication, `resolveFirstName` personalization, branded dark-theme ScanGo HTML card (with `Logo.png` header, clickable YouTube thumbnail preview, and emerald primary CTA), plain-text fallback, `--dry-run`, `--preview-message`, `--to=<email>`, `--send`, `--force`, `--include-members`, default `--limit=100` (newest owners first), and per-user Firestore tracking via `gettingStartedVideoEmailSentAt`.
