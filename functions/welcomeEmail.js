@@ -118,12 +118,12 @@ exports.sendWelcomeEmail = onDocumentCreated({ document: "users/{userId}" }, asy
                     </div>
 
                     <div style="background-color: #1e293b; padding: 24px; border-radius: 8px; margin: 32px 0; border: 1px solid #334155; text-align: center;">
-                        <h3 style="color: #60a5fa; font-size: 17px; margin-top: 0; margin-bottom: 12px; font-weight: 600;">🎬 Watch our 2-Minute Quick Start Guide</h3>
+                        <h3 style="color: #60a5fa; font-size: 17px; margin-top: 0; margin-bottom: 12px; font-weight: 600;">🎬 Watch our Quick Start Guide</h3>
                         <p style="color: #cbd5e1; font-size: 15px; margin-bottom: 20px; line-height: 1.6;">
-                            See exactly how to enter your business details, connect your bank, and get started sending paid invoices in under 2 minutes.
+                            See exactly how to enter your business details, connect your bank, and get started sending paid invoices.
                         </p>
-                        <a href="https://www.youtube.com/watch?v=q_ebv_earos" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);">
-                            Watch 2-Min Demo Video
+                        <a href="https://youtu.be/uWUYYAaZ8AE" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 15px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.15);">
+                            Watch Demo Video
                         </a>
                     </div>
 

@@ -102,7 +102,7 @@
                   class="play-demo-link text-body-2 text-blue-grey-lighten-2 text-decoration-none cursor-pointer d-flex align-center"
                 >
                   <v-icon size="18" class="mr-1">mdi-play-circle-outline</v-icon>
-                  Watch 2-Min Demo
+                  Watch Demo
                 </a>
               </div>
 
@@ -878,7 +878,7 @@ const faqs = ref([
 const showGifOverlay = ref(true)
 const gifSrc = ref('/new_hero.webp')
 const videoDialogOpen = ref(false)
-const youtubeId = 'q_ebv_earos'
+const youtubeId = 'uWUYYAaZ8AE'
 let gifTimer = null
 
 const startGifTimer = () => {

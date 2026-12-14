@@ -3292,3 +3292,12 @@ Prevent the "Upgrade to Pro to Attach Receipt Photos" `v-btn` in the Project Det
 
 ### Key Changes
 - **[MODIFY] `src/components/ProjectDetail.vue`** — Added the `.receipt-upgrade-btn` class and scoped styles (`height: auto`, `min-height: 32px`, `max-width: 100%`, `flex-shrink: 1`, vertical padding, non-shrinking prepend icon, and `white-space: normal` / `min-width: 0` on `.v-btn__content`) so the full label wraps cleanly inside the button border on mobile screens without affecting other buttons.
+
+## Getting Started Video URL & Copy Update (v141)
+
+### Purpose
+Point all "Getting Started" demo video references across the landing page and welcome email to the newly uploaded YouTube video (`https://youtu.be/uWUYYAaZ8AE`) and remove duration-specific ("2-Min" / "2-Minute") copy.
+
+### Key Changes
+- **[MODIFY] `src/components/LandingPage.vue`** — Updated `youtubeId` from `q_ebv_earos` to `uWUYYAaZ8AE` for the privacy-enhanced `youtube-nocookie.com/embed` modal and changed the hero CTA label from `Watch 2-Min Demo` to `Watch Demo`.
+- **[MODIFY] `functions/welcomeEmail.js`** — Updated the Quick Start Guide video link to `https://youtu.be/uWUYYAaZ8AE` and removed the "2-Minute" / "2-Min" duration mentions from the heading, description, and button text.
