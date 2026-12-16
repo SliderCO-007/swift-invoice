@@ -36,3 +36,12 @@ if (localStorage.getItem('cookie_consent_given') === 'true') {
 // Router guards safely await `isAuthReady` before entering protected routes.
 app.mount('#app');
 
+// Register lightweight service worker in production for native PWA "Install app" support
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((err) => {
+      console.warn('Service worker registration failed:', err);
+    });
+  });
+}
+

@@ -20,7 +20,7 @@ const sections = [
       },
       {
         title: 'Select or Enter Client Information',
-        desc: 'In the **Client Details** section, type a customer name. If the client is already saved in your directory, select them from the dropdown list to auto-fill their email, phone, and address. If they are new, fill in their details manually; they will save to your directory when you save the invoice.'
+        desc: 'In the **Client Details** section, select an existing customer from the dropdown list to auto-fill their email, phone, and address. If they are new, fill in their details manually for this invoice—to reuse them on future invoices, add them to your directory on the **Customers** page.'
       },
       {
         title: 'Add Line Items',

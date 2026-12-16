@@ -24,9 +24,8 @@ Creating professional invoices with ScanGo Invoice is fast and intuitive:
    - Log in and navigate to the **Dashboard**.
    - Click the floating **`+` (Plus)** button in the bottom-right corner of the page, or click **"Create Your First Invoice"** if you are new to the platform.
 2. **Select or Enter Client Information**:
-   - In the **Client Details** section, type a customer name. 
-   - If the client is already saved in your directory, choose them from the dropdown autocomplete list to auto-fill their email, phone, and address.
-   - If they are a new client, fill in their details manually; they will automatically save to your directory when you save the invoice.
+   - In the **Client Details** section, select an existing customer from the dropdown list to auto-fill their email, phone, and address.
+   - If they are a new client, fill in their details manually for this invoice. To save them for future invoices, add them to your directory from the **Customers** page.
 3. **Add Line Items**:
    - In the **Invoice Items** list, click **"Add Item"**.
    - Type or select a product/service from your catalog.

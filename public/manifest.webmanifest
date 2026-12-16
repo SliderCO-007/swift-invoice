@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "ScanGo Invoice",
+  "short_name": "ScanGo",
+  "description": "Create, download, and send professional invoices with instant QR code payments and project tracking.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111d2f",
+  "theme_color": "#111d2f",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/Logo_fav.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
