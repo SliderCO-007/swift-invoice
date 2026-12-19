@@ -1,0 +1,29 @@
+{
+  "name": "scango-install-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion vertical tutorial video showing how to install ScanGo Invoice as a mobile app on iOS and Android",
+  "scripts": {
+    "dev": "remotion studio",
+    "sfx": "node scripts/generate-sfx.mjs",
+    "render": "node scripts/build-mp4.mjs",
+    "render:remotion": "remotion render ScanGoInstallGuide out/scango-mobile-install-guide.mp4",
+    "still": "remotion still ScanGoInstallGuide"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/poppins": "^5.3.1",
+    "@remotion/cli": "latest",
+    "@remotion/google-fonts": "latest",
+    "@remotion/media": "latest",
+    "@remotion/transitions": "latest",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "latest",
+    "scango-invoice": "file:../.."
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.7.2"
+  }
+}

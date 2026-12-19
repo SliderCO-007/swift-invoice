@@ -212,7 +212,14 @@ const sections = [
       },
       {
         title: 'Install to Your Home Screen',
-        desc: 'For an app-like full-screen experience, tap **Share > Add to Home Screen** in iOS Safari, or tap the three dots **Menu > Install / Add to Home screen** in Android Chrome.'
+        desc: 'For an app-like full-screen experience, tap **Share > Add to Home Screen** in iOS Safari, or tap the three dots **Menu > Install / Add to Home screen** in Android Chrome.',
+        video: {
+          src: '/scango-mobile-install-guide.mp4',
+          poster: '/scango-mobile-install-poster.jpg',
+          title: '36-Second Mobile Install Walkthrough',
+          caption: 'See the exact taps to add ScanGo Invoice to your home screen on iPhone (Safari) or Android (Chrome) — no App Store required.',
+          platforms: ['iPhone • Safari', 'Android • Chrome']
+        }
       }
     ]
   },
@@ -358,6 +365,39 @@ const navigateHome = () => {
                 <div class="step-content">
                   <h4 class="step-title text-subtitle-1 font-weight-bold mb-1">{{ step.title }}</h4>
                   <p class="step-desc text-body-2 text-medium-emphasis" v-html="renderMarkdown(step.desc)"></p>
+
+                  <div v-if="step.video" class="step-video-card mt-4">
+                    <div class="step-video-frame">
+                      <video
+                        class="step-video-player"
+                        controls
+                        playsinline
+                        preload="none"
+                        :poster="step.video.poster"
+                        :aria-label="step.video.title"
+                      >
+                        <source :src="step.video.src" type="video/mp4" />
+                        Your browser does not support embedded MP4 videos.
+                      </video>
+                    </div>
+                    <div class="step-video-meta">
+                      <div class="video-eyebrow">
+                        <v-icon size="16" color="#38BDF8" class="mr-1">mdi-play-circle-outline</v-icon>
+                        <span>Video Guide</span>
+                      </div>
+                      <h5 class="video-card-title">{{ step.video.title }}</h5>
+                      <p class="video-card-caption">{{ step.video.caption }}</p>
+                      <div class="video-platform-chips">
+                        <span
+                          v-for="platform in step.video.platforms"
+                          :key="platform"
+                          class="video-platform-chip"
+                        >
+                          {{ platform }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -512,6 +552,84 @@ const navigateHome = () => {
   font-weight: 600;
 }
 
+/* Embedded vertical tutorial video card */
+.step-video-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  border-radius: 18px;
+  background: rgba(15, 25, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.step-video-frame {
+  flex: 0 0 220px;
+  width: 220px;
+  aspect-ratio: 9 / 16;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #09111f;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 24px rgba(56, 189, 248, 0.12);
+}
+
+.step-video-player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #09111f;
+}
+
+.step-video-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.video-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 0.5rem;
+}
+
+.video-card-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+.video-card-caption {
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+.video-platform-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.video-platform-chip {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
 @media (max-width: 600px) {
   .guide-page-container {
     padding: 0.75rem;
@@ -527,6 +645,21 @@ const navigateHome = () => {
   .step-item:not(:last-child)::after {
     top: 28px;
     left: 13px;
+  }
+  .step-video-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+  .step-video-frame {
+    flex: none;
+    width: 100%;
+    max-width: 260px;
+  }
+  .video-platform-chips {
+    justify-content: center;
   }
 }
 </style>

@@ -3309,3 +3309,14 @@ Provide a reusable CLI email broadcast script to announce the new "Getting Start
 
 ### Key Changes
 - **[NEW] `scripts/send-getting-started-video-announcement.js`** — Follows the standard Resend + Firestore CLI dispatcher pattern with dynamic `.env` loading, `gcloud` OAuth Firestore authentication, `resolveFirstName` personalization, branded dark-theme ScanGo HTML card (with `Logo.png` header, clickable YouTube thumbnail preview, and emerald primary CTA), plain-text fallback, `--dry-run`, `--preview-message`, `--to=<email>`, `--send`, `--force`, `--include-members`, default `--limit=100` (newest owners first), and per-user Firestore tracking via `gettingStartedVideoEmailSentAt`.
+
+## Mobile App (PWA) Install Tutorial Video (v143)
+
+### Purpose
+Provide a short, reusable vertical (9:16) tutorial video demonstrating how users can install ScanGo Invoice onto their mobile Home Screen as a full-screen web app on both iPhone (Safari) and Android (Chrome) without visiting an app store.
+
+### Key Changes
+- **[NEW] `marketing/install-video/`** — Isolated Remotion 4 + TypeScript video project (`1080×1920 @ 30fps`, 36.0s) featuring ScanGo brand styling (`#111d2f`, `#38BDF8`, `#10B981`, locally bundled `@fontsource/poppins` & `@fontsource/inter`), real mobile app assets (`mobile-first-screenshot.png`, `apple-touch-icon.png`, `logo-lockup-dark.svg`), animated touch cursors, step-by-step captions, and procedural UI sound effects (`scripts/generate-sfx.mjs` + `scripts/build-mp4.mjs`).
+- **[NEW] `marketing/install-video/out/scango-mobile-install-guide.mp4`** & **`public/scango-mobile-install-guide.mp4`** — Final rendered 36-second H.264 + AAC MP4 (`1080×1920`, `30fps`, `7.80 MB`, web-optimized `+faststart`) ready for Reels, TikTok, Shorts, onboarding emails, and User Guide embeds.
+- **[NEW] `public/scango-mobile-install-poster.jpg`** — Lightweight 32 KB `540×960` poster thumbnail extracted from the intro hero frame so the video loads with zero bandwidth cost (`preload="none"`) until played.
+- **[MODIFY] `src/components/UserGuidePage.vue`** — Embedded the vertical install walkthrough video directly inside the **"Install to Your Home Screen"** step of the *How to Use the Mobile Web App & Quick Actions* section with a responsive glassmorphic video card, native controls (`playsinline`, `preload="none"`, branded poster), and platform chips (`iPhone • Safari`, `Android • Chrome`).
