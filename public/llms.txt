@@ -1,0 +1,73 @@
+# ScanGo Invoice
+
+> ScanGo Invoice is a mobile-first invoicing, project time/expense tracking, and instant online payment web app built for contractors, tradespeople, freelancers, solo operators, and field service crews. Create invoices by voice or in under 60 seconds, send via email or Text-2-Pay SMS, and collect direct Stripe Connect payments (credit cards, Apple Pay, Google Pay, ACH, and on-invoice Scan-to-Pay QR codes) starting on a $0/month Free plan with a 0.50% platform fee.
+
+## What ScanGo Invoice Does
+
+- **AI Voice-to-Invoice Creation:** Tap the microphone and speak client name, hours, line items, rates, and due date naturally; ScanGo fuzzy-matches saved customers and catalog items and pre-fills the invoice editor for instant review (included on all plans).
+- **Direct Online Payments via Stripe Connect:** Accept credit/debit cards, Apple Pay, Google Pay, and low-fee ACH bank transfers directly through secure Stripe checkout links—no card reader hardware required. Payouts deposit directly from Stripe to the merchant's bank account.
+- **Scan-to-Pay QR Codes & In-Person QR Terminal:** Every invoice embeds a dynamic Scan-to-Pay QR code, plus a full-screen "Show QR to Pay" modal with live payment confirmation for collecting on-site payments in seconds.
+- **Text-2-Pay SMS & Email Delivery:** Send branded invoice payment links directly to a client's smartphone via 1-click SMS or email with automated payment confirmation receipts.
+- **Project Time & Expense Tracking:** Log billable/non-billable hours with per-project hourly rates, capture supply receipt photos from your phone (Pro/Team), and convert an entire project into an itemized or consolidated invoice in one click.
+- **Agency-Quality Invoice Templates & PDF Export:** 6 customizable invoice templates with custom company logo, brand accent colors, per-item taxable/non-taxable controls, flat or percentage discounts, and instant PDF download.
+- **Automated Payment Reminders:** Scheduled email reminders (3 days before due date, on the due date, and 7 days overdue) on Pro and Team plans, plus manual reminders on all plans.
+- **Field Crew Collaboration with Revenue Privacy:** Invite crew members to log job hours and upload material receipts on assigned projects while keeping invoices, client billing rates, revenue reports, and Stripe payout settings strictly owner-only.
+- **Sales & Team Hours Reporting:** Monthly sales, tax collected, paid vs. pending metrics, and team hours reports exportable to CSV and PDF for easy handoff to a CPA or payroll provider.
+- **Installable Mobile Web App (PWA):** Works in any browser and installs directly to iPhone (Safari) or Android (Chrome) Home Screens with no app store required.
+
+## Pricing & 0.5% Fee Structure
+
+ScanGo Invoice uses a transparent freemium subscription + low Stripe Connect platform fee model. Invoices marked paid by cash or check always incur **$0** fees.
+
+- **Free Plan — $0/month (Free forever, no credit card required):**
+  - **0.50% ScanGo platform fee** on online Stripe Connect payments.
+  - Up to **3 invoices/month** (resets on the 1st of every month).
+  - **1 active project** with time tracking and 1-click invoice conversion.
+  - **1 seat** (owner only).
+  - Includes AI Voice-to-Invoice, Stripe Connect (Cards, Apple Pay, Google Pay, ACH, Scan-to-Pay QR), Text-2-Pay SMS & email delivery, 6 invoice templates, custom logo, PDF downloads, unlimited saved clients & catalog items, and manual reminders.
+- **Pro Plan — $12/month or $120/year (2 months free / $10/month):**
+  - **0.25% ScanGo platform fee** (cuts the 0.50% Free platform fee in half; pays for itself at $4,000/month in online payments on yearly billing or $4,800/month on monthly billing).
+  - **Unlimited invoices** and **unlimited active projects**.
+  - Receipt photo capture & expense storage.
+  - Automated payment reminders (3 days before due, on due date, 7 days overdue).
+  - **Up to 2 seats** (owner + 1 helper or bookkeeper).
+  - Weekly revenue/tax reports, CSV exports, and priority email support.
+- **Team Plan — $29/month or $290/year ($24.17/month):**
+  - **0.20% ScanGo platform fee** (lowest fee tier).
+  - **Unlimited crew member seats** with zero per-seat charges.
+  - Owner-only revenue privacy shield (crew sees assigned jobs only).
+  - Team hours breakdown & payroll-ready CSV/PDF exports.
+  - VIP priority support, dedicated crew onboarding, and annual price-lock guarantee.
+- **Stripe Payment Processing Fees:** Standard Stripe processing fees apply separately on online payments (typically 2.9% + $0.30 for credit/debit cards, or 0.8% capped at $5 for ACH bank transfers). All plans have zero lock-in and can be upgraded, downgraded, or canceled anytime.
+
+## Key Pages
+
+- [Home](https://scangoinvoice.com/): Overview of ScanGo Invoice, AI Voice-to-Invoice, instant QR & Text-2-Pay payments, and free signup.
+- [Features](https://scangoinvoice.com/features): Full breakdown of AI Voice-to-Invoice, Stripe Connect payments, 6 templates, project time/expense tracking, PDF/email delivery, and Text-2-Pay SMS.
+- [Pricing & Fees](https://scangoinvoice.com/pricing): Side-by-side comparison of Free ($0/mo, 0.50% fee), Pro ($12/mo or $120/yr, 0.25% fee), and Team ($29/mo or $290/yr, 0.20% fee) plans plus pricing FAQs.
+- [Live Payment Demo](https://scangoinvoice.com/pay/demo): Interactive preview of the client-facing Stripe checkout page (Cards, Apple Pay, Google Pay, ACH).
+- [User Guide & Documentation](https://scangoinvoice.com/guide): Step-by-step instructions for creating invoices, installing the mobile web app, setting up Stripe Connect, tracking projects, managing teams, and exporting reports.
+- [Stripe Connect Setup Guide](https://scangoinvoice.com/stripe-setup-guide): Walkthrough for connecting Stripe Express to enable automatic Scan-to-Pay QR codes, instant checkout links, and direct bank payouts.
+- [Customer Reviews](https://scangoinvoice.com/reviews): Testimonials from contractors, freelancers, and small business owners using ScanGo Invoice.
+- [About Us](https://scangoinvoice.com/about): ScanGo Invoice's mission, independent bootstrapped ethos, security architecture, and direct human support commitment.
+- [Blog & Resource Hub](https://scangoinvoice.com/blog/): Practical cash-flow, pricing, and mobile invoicing guides for contractors, tradespeople, and small business owners.
+- [Create Free Account](https://scangoinvoice.com/register): Sign up free with Google or email—no credit card required.
+
+## Guides & Blog Articles
+
+- [ScanGo Invoice vs. QuickBooks & Xero](https://scangoinvoice.com/blog/scango-vs-quickbooks-xero-comparison/): Cost and workflow comparison for freelancers, contractors, and small businesses who want fast mobile invoicing without accounting ledger bloat.
+- [8 Ways Trade Contractors Can Get Paid Same-Day on the Job Site](https://scangoinvoice.com/blog/contractor-same-day-payment-guide/): Actionable tactics for plumbers, electricians, HVAC techs, and remodelers to eliminate 38-day payment delays.
+- [The Female Entrepreneur's Guide to Confident Pricing & Getting Paid on Time](https://scangoinvoice.com/blog/female-entrepreneurs-pricing-invoicing-guide/): Strategies for creative consultants, event planners, tradeswomen, and studio founders to price confidently and enforce payment terms.
+- [Net 30 vs. Due on Receipt: Which Invoice Terms Actually Get You Paid?](https://scangoinvoice.com/blog/net-30-vs-due-on-receipt/): Why Net 30 slows small business cash flow and exact wording to get paid in under 48 hours.
+- [How to Accept Credit Cards, Apple Pay & ACH Without a $400 Card Reader](https://scangoinvoice.com/blog/accept-mobile-payments-without-terminal/): How dynamic on-invoice QR codes and Stripe checkout replace hardware card terminals.
+
+## Optional
+
+- [Privacy Policy](https://scangoinvoice.com/privacy): How ScanGo Invoice protects and handles user and customer data.
+- [Terms of Service](https://scangoinvoice.com/terms): Terms governing use of the ScanGo Invoice platform and payment services.
+- [Get Paid Faster (Contractors)](https://scangoinvoice.com/lp/get-paid-faster/): Mobile invoicing and on-site card/ACH payment overview for local service pros.
+- [Reclaim Your Weekends](https://scangoinvoice.com/lp/weekend-freedom/): Track job hours and receipts on site so you stop doing Sunday-night paperwork.
+- [Time Is Money](https://scangoinvoice.com/lp/time-is-money/): Team time and expense tracking converted to paid client invoices.
+- [No Paywall Invoicing](https://scangoinvoice.com/lp/no-paywall/): Overview of ScanGo's free tier including SMS invoicing and Stripe QR codes.
+- [Receipt Rescue](https://scangoinvoice.com/lp/receipt-rescue/): Mobile receipt photo capture and project-to-invoice conversion.
+- Contact & Support: support@scangoinvoice.com

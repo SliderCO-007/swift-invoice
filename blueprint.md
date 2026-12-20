@@ -3320,3 +3320,15 @@ Provide a short, reusable vertical (9:16) tutorial video demonstrating how users
 - **[NEW] `marketing/install-video/out/scango-mobile-install-guide.mp4`** & **`public/scango-mobile-install-guide.mp4`** — Final rendered 36-second H.264 + AAC MP4 (`1080×1920`, `30fps`, `7.80 MB`, web-optimized `+faststart`) ready for Reels, TikTok, Shorts, onboarding emails, and User Guide embeds.
 - **[NEW] `public/scango-mobile-install-poster.jpg`** — Lightweight 32 KB `540×960` poster thumbnail extracted from the intro hero frame so the video loads with zero bandwidth cost (`preload="none"`) until played.
 - **[MODIFY] `src/components/UserGuidePage.vue`** — Embedded the vertical install walkthrough video directly inside the **"Install to Your Home Screen"** step of the *How to Use the Mobile Web App & Quick Actions* section with a responsive glassmorphic video card, native controls (`playsinline`, `preload="none"`, branded poster), and platform chips (`iPhone • Safari`, `Android • Chrome`).
+
+
+## Public `/llms.txt`, `/sitemap.xml` & `/robots.txt` for AI Search, GEO & SEO (v144)
+
+### Purpose
+Publish a plain Markdown `llms.txt` guide at `https://scangoinvoice.com/llms.txt` for AI search engines (ChatGPT, Claude, Perplexity, Gemini), a Sitemaps 0.9 `sitemap.xml` at `https://scangoinvoice.com/sitemap.xml` for Google Search Console and Bing Webmaster Tools submission, and a `robots.txt` at `https://scangoinvoice.com/robots.txt` directing crawlers to the sitemap while blocking private/authenticated routes.
+
+### Key Changes
+- **[NEW] `public/llms.txt`** — Standard `llms.txt` plain Markdown document covering what ScanGo Invoice does, the Free ($0/mo, 0.50% fee), Pro ($12/mo or $120/yr, 0.25% fee), and Team ($29/mo or $290/yr, 0.20% fee) pricing and fee structure, links to all core public pages, published blog articles, and optional legal/campaign pages.
+- **[NEW] `public/sitemap.xml`** — Valid Sitemaps Protocol 0.9 XML listing all 22 public indexable URLs (core pages, blog hub + 5 articles, 5 landing pages, privacy/terms) with canonical trailing slashes matching `scripts/generate-lp-meta.js` and accurate `<lastmod>` dates, excluding auth-gated and utility routes.
+- **[NEW] `public/robots.txt`** — Allows indexing of all public marketing/blog/guide pages and `/pay/demo`, disallows authenticated app views, utility/auth endpoints, and private client payment links (`/pay/`, `/payment/`), and declares `Sitemap: https://scangoinvoice.com/sitemap.xml`.
+- **[MODIFY] `firebase.json`** — Added explicit `Content-Type` (`text/plain; charset=utf-8` for `/llms.txt` and `/robots.txt`, `application/xml; charset=utf-8` for `/sitemap.xml`) and `Cache-Control: public, max-age=3600` hosting headers.

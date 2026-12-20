@@ -1,0 +1,25 @@
+User-agent: *
+Allow: /
+Allow: /pay/demo
+Disallow: /pay/
+Disallow: /payment/
+Disallow: /dashboard
+Disallow: /invoices
+Disallow: /invoice/
+Disallow: /projects
+Disallow: /customers
+Disallow: /items
+Disallow: /settings
+Disallow: /team
+Disallow: /reports
+Disallow: /onboarding
+Disallow: /login
+Disallow: /reset-password
+Disallow: /auth/
+Disallow: /payment-success
+Disallow: /payment-cancel
+Disallow: /create-invoice-success
+Disallow: /unsubscribe
+Disallow: /api/
+
+Sitemap: https://scangoinvoice.com/sitemap.xml
