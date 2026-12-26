@@ -37,9 +37,9 @@ export const blogPosts = [
         <li><strong>Xero:</strong> While the "Early" tier appears affordable at ~$20/month, it caps you at an absurd <strong>limit of only 20 invoices per month</strong>. A growing business is forced into the "Growing" tier at <strong>$47/month ($564/year)</strong> or "Established" at <strong>$80/month ($960/year)</strong>.</li>
         <li><strong>ScanGo Invoice:</strong> 
           <ul>
-            <li><strong>Free Plan:</strong> <strong>$0/month</strong> for up to 3 invoices every month and 1 active project, complete with AI Voice-to-Invoice, Stripe payments, client directories, and catalog items. No credit card required.</li>
-            <li><strong>Pro Plan:</strong> <strong>$12/month</strong> (or <strong>$120/year</strong> — 2 months free) for unlimited invoices, unlimited projects, receipt photo capture, automated payment reminders, up to 2 seats, and a lower 0.25% platform fee.</li>
-            <li><strong>Team Plan:</strong> <strong>$29/month</strong> (or <strong>$290/year</strong>) for growing crews — unlimited crew seats, our lowest 0.20% platform fee, and VIP priority support.</li>
+            <li><strong>Free Plan:</strong> <strong>$0/month</strong> for up to 3 invoices every month and 1 active project, complete with AI Voice-to-Invoice, Stripe payments with 0% ScanGo platform fees, client directories, and catalog items. No credit card required.</li>
+            <li><strong>Pro Plan:</strong> <strong>$12/month</strong> (or <strong>$120/year</strong> — 2 months free) for unlimited invoices, unlimited projects, receipt photo capture, automated payment reminders, up to 2 seats, and 0% ScanGo platform fees.</li>
+            <li><strong>Team Plan:</strong> <strong>$29/month</strong> (or <strong>$290/year</strong>) for growing crews — unlimited crew seats, 0% ScanGo platform fees, and VIP priority support.</li>
           </ul>
         </li>
       </ul>

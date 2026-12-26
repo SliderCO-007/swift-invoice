@@ -20,7 +20,7 @@
         </div>
         <div class="d-flex align-center mb-2">
           <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>
-          <span class="text-body-2 font-weight-medium text-slate-800">Lower Platform Fees: 0.25% on Pro &bull; 0.20% on Team</span>
+          <span class="text-body-2 font-weight-medium text-slate-800">0% ScanGo Platform Fees — Standard Stripe Rates Only</span>
         </div>
         <div class="d-flex align-center mb-2">
           <v-icon color="primary" class="mr-2" size="small">mdi-check-circle</v-icon>

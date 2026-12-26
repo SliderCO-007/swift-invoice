@@ -7,13 +7,14 @@ const stripePriceTeamYearly = defineString("STRIPE_PRICE_TEAM_YEARLY", { default
 
 /**
  * Single source of truth for subscription tier limits and platform fees.
+ * All plans currently carry a 0% ScanGo platform fee (pure Stripe pass-through).
  * Legacy subscribers with subscriptionStatus === 'active' and no planTier default to 'pro'.
  */
 const PLAN_TIERS = {
   free: {
     id: "free",
     label: "Free",
-    feeRate: 0.005, // 0.50%
+    feeRate: 0, // 0%
     maxInvitedSeats: 0, // 1 seat total (owner only)
     maxActiveProjects: 1,
     receiptPhotosEnabled: false,
@@ -22,7 +23,7 @@ const PLAN_TIERS = {
   pro: {
     id: "pro",
     label: "Pro",
-    feeRate: 0.0025, // 0.25%
+    feeRate: 0, // 0%
     maxInvitedSeats: 1, // Up to 2 seats total (owner + 1 member)
     maxActiveProjects: Infinity,
     receiptPhotosEnabled: true,
@@ -31,7 +32,7 @@ const PLAN_TIERS = {
   team: {
     id: "team",
     label: "Team",
-    feeRate: 0.002, // 0.20%
+    feeRate: 0, // 0%
     maxInvitedSeats: Infinity, // Unlimited crew seats
     maxActiveProjects: Infinity,
     receiptPhotosEnabled: true,
@@ -98,7 +99,7 @@ function getTierConfig(userData) {
 
 /**
  * Returns the Stripe Connect application fee rate (decimal) for a user document.
- * Free: 0.50% (0.005), Pro: 0.25% (0.0025), Team: 0.20% (0.002)
+ * All plans (Free, Pro, Team): 0% (0)
  */
 function getPlatformFeeRate(userData) {
   return getTierConfig(userData).feeRate;

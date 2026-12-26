@@ -443,10 +443,9 @@ exports.createInvoicePaymentSession = onCall({ enforceAppCheck: false }, async (
     const totalAmount = subtotal + taxAmount;
     const totalAmountCents = Math.round(totalAmount * 100);
 
-    // Calculate application fee based on subscription tier:
-    // Free: 0.50% (0.0050), Pro: 0.25% (0.0025), Team: 0.20% (0.0020)
+    // Calculate application fee based on subscription tier (0% across all tiers)
     const feeRate = getPlatformFeeRate(userDoc.data());
-    const applicationFeeAmount = Math.round(totalAmountCents * feeRate);
+    const applicationFeeAmount = feeRate > 0 ? Math.round(totalAmountCents * feeRate) : 0;
 
 
     const currency = (invoiceData.currency || 'USD').toLowerCase();
@@ -464,6 +463,16 @@ exports.createInvoicePaymentSession = onCall({ enforceAppCheck: false }, async (
 
     const paymentMethodTypes = achEnabled ? ['card', 'us_bank_account'] : ['card'];
 
+    const paymentIntentData = {
+      metadata: {
+        invoiceId: invoiceId,
+      },
+    };
+    // Only include application_fee_amount when > 0 (Stripe rejects 0 on Checkout Sessions)
+    if (applicationFeeAmount > 0) {
+      paymentIntentData.application_fee_amount = applicationFeeAmount;
+    }
+
     const sessionParams = {
       payment_method_types: paymentMethodTypes,
       line_items: [{
@@ -478,12 +487,7 @@ exports.createInvoicePaymentSession = onCall({ enforceAppCheck: false }, async (
         quantity: 1,
       }],
       mode: 'payment',
-      payment_intent_data: {
-        application_fee_amount: applicationFeeAmount,
-        metadata: {
-          invoiceId: invoiceId,
-        }
-      },
+      payment_intent_data: paymentIntentData,
       client_reference_id: invoiceId,
       success_url: successUrl,
       cancel_url: cancelUrl,

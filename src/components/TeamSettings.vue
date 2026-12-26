@@ -224,10 +224,10 @@ const handleDeleteInvitation = async (invite) => {
           <h4 v-if="planTier === 'free'">Free Plan Includes 1 Seat (Owner Only)</h4>
           <h4 v-else>Pro Plan Seat Limit Reached (2/2 Seats Used)</h4>
           <p v-if="planTier === 'free'">
-            Upgrade to <strong>Pro ($12/mo)</strong> to add a helper or bookkeeper (2 seats), or choose <strong>Team ($29/mo)</strong> for unlimited crew seats and our lowest 0.20% fee.
+            Upgrade to <strong>Pro ($12/mo)</strong> to add a helper or bookkeeper (2 seats), or choose <strong>Team ($29/mo)</strong> for unlimited crew seats with zero per-seat fees.
           </p>
           <p v-else>
-            Your Pro Plan includes up to 2 seats (you + 1 member). Upgrade to <strong>Team ($29/mo)</strong> for unlimited crew seats and our lowest 0.20% platform fee.
+            Your Pro Plan includes up to 2 seats (you + 1 member). Upgrade to <strong>Team ($29/mo)</strong> for unlimited crew seats with zero per-seat fees.
           </p>
           <v-btn
             @click="router.push({ name: 'Pricing' })"

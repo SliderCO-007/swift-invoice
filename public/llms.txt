@@ -1,6 +1,6 @@
 # ScanGo Invoice
 
-> ScanGo Invoice is a mobile-first invoicing, project time/expense tracking, and instant online payment web app built for contractors, tradespeople, freelancers, solo operators, and field service crews. Create invoices by voice or in under 60 seconds, send via email or Text-2-Pay SMS, and collect direct Stripe Connect payments (credit cards, Apple Pay, Google Pay, ACH, and on-invoice Scan-to-Pay QR codes) starting on a $0/month Free plan with a 0.50% platform fee.
+> ScanGo Invoice is a mobile-first invoicing, project time/expense tracking, and instant online payment web app built for contractors, tradespeople, freelancers, solo operators, and field service crews. Create invoices by voice or in under 60 seconds, send via email or Text-2-Pay SMS, and collect direct Stripe Connect payments (credit cards, Apple Pay, Google Pay, ACH, and on-invoice Scan-to-Pay QR codes) starting on a $0/month Free plan with 0% ScanGo platform fees.
 
 ## What ScanGo Invoice Does
 
@@ -15,36 +15,36 @@
 - **Sales & Team Hours Reporting:** Monthly sales, tax collected, paid vs. pending metrics, and team hours reports exportable to CSV and PDF for easy handoff to a CPA or payroll provider.
 - **Installable Mobile Web App (PWA):** Works in any browser and installs directly to iPhone (Safari) or Android (Chrome) Home Screens with no app store required.
 
-## Pricing & 0.5% Fee Structure
+## Pricing & 0% Platform Fee Structure
 
-ScanGo Invoice uses a transparent freemium subscription + low Stripe Connect platform fee model. Invoices marked paid by cash or check always incur **$0** fees.
+ScanGo Invoice uses a simple freemium subscription model with **0% ScanGo platform fees** on all plans (pure Stripe pass-through). Invoices marked paid by cash or check always incur **$0** fees.
 
 - **Free Plan — $0/month (Free forever, no credit card required):**
-  - **0.50% ScanGo platform fee** on online Stripe Connect payments.
+  - **0% ScanGo platform fee** on online Stripe Connect payments (standard Stripe rates only).
   - Up to **3 invoices/month** (resets on the 1st of every month).
   - **1 active project** with time tracking and 1-click invoice conversion.
   - **1 seat** (owner only).
-  - Includes AI Voice-to-Invoice, Stripe Connect (Cards, Apple Pay, Google Pay, ACH, Scan-to-Pay QR), Text-2-Pay SMS & email delivery, 6 invoice templates, custom logo, PDF downloads, unlimited saved clients & catalog items, and manual reminders.
+  - Includes AI Voice-to-Invoice, Stripe Connect (Cards, Apple Pay, Google Pay, ACH capped at $5, Scan-to-Pay QR), Text-2-Pay SMS & email delivery, 6 invoice templates, custom logo, PDF downloads, unlimited saved clients & catalog items, and manual reminders.
 - **Pro Plan — $12/month or $120/year (2 months free / $10/month):**
-  - **0.25% ScanGo platform fee** (cuts the 0.50% Free platform fee in half; pays for itself at $4,000/month in online payments on yearly billing or $4,800/month on monthly billing).
+  - **0% ScanGo platform fee** on all online payments.
   - **Unlimited invoices** and **unlimited active projects**.
   - Receipt photo capture & expense storage.
   - Automated payment reminders (3 days before due, on due date, 7 days overdue).
   - **Up to 2 seats** (owner + 1 helper or bookkeeper).
   - Weekly revenue/tax reports, CSV exports, and priority email support.
 - **Team Plan — $29/month or $290/year ($24.17/month):**
-  - **0.20% ScanGo platform fee** (lowest fee tier).
+  - **0% ScanGo platform fee** on all online payments.
   - **Unlimited crew member seats** with zero per-seat charges.
   - Owner-only revenue privacy shield (crew sees assigned jobs only).
   - Team hours breakdown & payroll-ready CSV/PDF exports.
   - VIP priority support, dedicated crew onboarding, and annual price-lock guarantee.
-- **Stripe Payment Processing Fees:** Standard Stripe processing fees apply separately on online payments (typically 2.9% + $0.30 for credit/debit cards, or 0.8% capped at $5 for ACH bank transfers). All plans have zero lock-in and can be upgraded, downgraded, or canceled anytime.
+- **Stripe Payment Processing Fees:** Standard Stripe processing fees apply separately on online payments (typically 2.9% + $0.30 for credit/debit cards, or 0.8% capped at $5 for ACH bank transfers — lower than Square and Wave on both cards and ACH). All plans have zero lock-in and can be upgraded, downgraded, or canceled anytime.
 
 ## Key Pages
 
 - [Home](https://scangoinvoice.com/): Overview of ScanGo Invoice, AI Voice-to-Invoice, instant QR & Text-2-Pay payments, and free signup.
 - [Features](https://scangoinvoice.com/features): Full breakdown of AI Voice-to-Invoice, Stripe Connect payments, 6 templates, project time/expense tracking, PDF/email delivery, and Text-2-Pay SMS.
-- [Pricing & Fees](https://scangoinvoice.com/pricing): Side-by-side comparison of Free ($0/mo, 0.50% fee), Pro ($12/mo or $120/yr, 0.25% fee), and Team ($29/mo or $290/yr, 0.20% fee) plans plus pricing FAQs.
+- [Pricing & Fees](https://scangoinvoice.com/pricing): Side-by-side comparison of Free ($0/mo), Pro ($12/mo or $120/yr), and Team ($29/mo or $290/yr) plans — all with 0% ScanGo platform fees — plus pricing FAQs.
 - [Live Payment Demo](https://scangoinvoice.com/pay/demo): Interactive preview of the client-facing Stripe checkout page (Cards, Apple Pay, Google Pay, ACH).
 - [User Guide & Documentation](https://scangoinvoice.com/guide): Step-by-step instructions for creating invoices, installing the mobile web app, setting up Stripe Connect, tracking projects, managing teams, and exporting reports.
 - [Stripe Connect Setup Guide](https://scangoinvoice.com/stripe-setup-guide): Walkthrough for connecting Stripe Express to enable automatic Scan-to-Pay QR codes, instant checkout links, and direct bank payouts.

@@ -3332,3 +3332,30 @@ Publish a plain Markdown `llms.txt` guide at `https://scangoinvoice.com/llms.txt
 - **[NEW] `public/sitemap.xml`** — Valid Sitemaps Protocol 0.9 XML listing all 22 public indexable URLs (core pages, blog hub + 5 articles, 5 landing pages, privacy/terms) with canonical trailing slashes matching `scripts/generate-lp-meta.js` and accurate `<lastmod>` dates, excluding auth-gated and utility routes.
 - **[NEW] `public/robots.txt`** — Allows indexing of all public marketing/blog/guide pages and `/pay/demo`, disallows authenticated app views, utility/auth endpoints, and private client payment links (`/pay/`, `/payment/`), and declares `Sitemap: https://scangoinvoice.com/sitemap.xml`.
 - **[MODIFY] `firebase.json`** — Added explicit `Content-Type` (`text/plain; charset=utf-8` for `/llms.txt` and `/robots.txt`, `application/xml; charset=utf-8` for `/sitemap.xml`) and `Cache-Control: public, max-age=3600` hosting headers.
+
+## Weekly Report Pro Upgrade Banner Copy Fix (v145)
+
+### Purpose
+Remove the inaccurate `"captures receipt expenses with AI"` claim from the weekly report email's **PRO UPGRADE** upsell box and align the copy with ScanGo Pro's actual features and platform fee.
+
+### Key Changes
+- **[MODIFY] `functions/weeklyReport.js`** & **[MODIFY] `functions/previewReport.js`** — Replaced the Pro Upgrade upsell copy with: *"Never chase late payments manually again. ScanGo Pro sends automated email reminders before and after due dates, stores job receipt photos, unlocks unlimited invoices & projects, and cuts your platform fee to 0.25%."*
+- **[MODIFY] `scripts/test_weekly_report.cjs`** — Added assertions confirming the updated Pro Upgrade copy is rendered in both the production weekly report and preview report templates and that `"captures receipt expenses with AI"` is absent.
+
+## 0% Platform Fee Pricing Overhaul Across All Tiers (v146)
+
+### Purpose
+Eliminate the `0.50% / 0.25% / 0.20%` ScanGo platform fees across Free, Pro, and Team tiers so users pay **0% ScanGo platform fees** (pure Stripe standard processing pass-through: `2.9% + $0.30` cards, `0.8%` capped at `$5` ACH). This removes early-stage competitive friction against Square (`3.3% + $0.30` / `1%` uncapped ACH) and Wave (`2.9% + $0.60` / `1%` ACH) while focusing acquisition and upgrades cleanly on workflow value (3-invoice Free cap, Receipt Photo Capture, Automated Payment Reminders, and flat-rate Team seats).
+
+### Key Changes
+- **Backend:**
+  - `[MODIFY] functions/planTiers.js` — Set `feeRate: 0` across `free`, `pro`, and `team`.
+  - `[MODIFY] functions/stripeConnect.js` — Updated `createInvoicePaymentSession` to omit `payment_intent_data.application_fee_amount` whenever `applicationFeeAmount <= 0` so Stripe Checkout Sessions never receive a `$0` application fee.
+  - `[MODIFY] functions/weeklyReport.js` & `functions/previewReport.js` — Updated Pro Upgrade email upsell copy to reflect `0% ScanGo platform fees`.
+  - `[MODIFY] scripts/test_weekly_report.cjs` — Updated upsell copy assertions and added unit tests verifying `getPlatformFeeRate` returns `0` across all tiers.
+- **Frontend:**
+  - `[MODIFY] src/utils/planLimits.js` — Set `platformFeeRate: 0` and `platformFeeLabel: '0%'` on `free`, `pro`, and `team`.
+  - `[MODIFY] src/components/PricingPage.vue` — Updated meta tags, hero subtitle, tier notes/bullets, trust strip pill, and Pricing FAQs to lead with **0% ScanGo platform fees** and highlight Stripe's `$5` ACH cap advantage over Square and Wave.
+  - `[MODIFY] src/components/TeamSettings.vue`, `src/components/UpgradeModal.vue`, `src/components/UpgradePrompt.vue`, `src/data/blogPosts.js` — Removed legacy `0.25% / 0.20%` fee references and replaced with `0% ScanGo platform fees` / zero per-seat fee positioning.
+- **Docs & AI Discovery:**
+  - `[MODIFY] public/llms.txt`, `USER_GUIDE.md`, `public/carousel_generator.html`, `ICP.md` — Reconciled all pricing, competitive comparison, and fee documentation to `0%` ScanGo platform fees.

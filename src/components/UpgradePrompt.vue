@@ -28,7 +28,7 @@
             Unlock Pro ($12/mo) &amp; Team ($29/mo)
           </h3>
           <p class="text-body-1 text-white opacity-80 mb-0">
-            Get unlimited invoices &amp; projects, receipt photo capture, automated payment reminders, crew seats, and lower 0.25% / 0.20% fees.
+            Get unlimited invoices &amp; projects, receipt photo capture, automated payment reminders, crew seats, and 0% ScanGo platform fees.
           </p>
         </div>
         <v-btn

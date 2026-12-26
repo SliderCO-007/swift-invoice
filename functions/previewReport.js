@@ -241,7 +241,7 @@ exports.sendPreviewReport = onCall({ enforceAppCheck: false }, async (request) =
             <span style="color: #f8fafc; font-size: 16px; font-weight: 600; margin-left: 8px;">Put Payment Follow-Ups On Autopilot</span>
           </div>
           <p style="color: #cbd5e1; font-size: 13.5px; line-height: 1.5; margin: 8px 0 16px 0;">
-            Never chase late payments manually again. ScanGo Pro sends automated email reminders before and after due dates, captures receipt expenses with AI, and tracks billable hours.
+            Never chase late payments manually again. ScanGo Pro sends automated email reminders before and after due dates, stores job receipt photos, unlocks unlimited invoices &amp; projects, and keeps 0% ScanGo platform fees.
           </p>
           <a href="https://scangoinvoice.com/pricing" style="display: inline-block; background: #3b82f6; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 13.5px;">
             Upgrade to Pro ($12/mo) &rarr;

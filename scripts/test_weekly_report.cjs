@@ -1,5 +1,8 @@
 const assert = require("assert");
+const fs = require("fs");
+const path = require("path");
 const { buildWeeklyReportEmail } = require("../functions/weeklyReport");
+const { getPlatformFeeRate } = require("../functions/planTiers");
 const {
   ONBOARDING_STRIPE_TIPS,
   ENABLED_CASHFLOW_TIPS,
@@ -53,6 +56,23 @@ assert(zeroEmail.emailHtml.includes("💡 Weekly Cash Flow Pro-Tip"), "Heading s
 assert(zeroEmail.emailHtml.includes("Complete Onboarding &amp; Connect Stripe"), "Unconnected user should get onboarding & Stripe CTA");
 assert(zeroEmail.emailHtml.includes("https://scangoinvoice.com/onboarding"), "Unconnected user CTA should link to /onboarding");
 assert(zeroEmail.emailHtml.includes("PRO UPGRADE"), "Free tier user should receive Pro upsell banner");
+assert(
+  zeroEmail.emailHtml.includes("stores job receipt photos, unlocks unlimited invoices &amp; projects, and keeps 0% ScanGo platform fees."),
+  "Pro upsell banner should describe accurate Pro features"
+);
+assert(
+  !zeroEmail.emailHtml.includes("captures receipt expenses with AI"),
+  "Pro upsell banner must not claim AI receipt expense capture"
+);
+const previewReportSource = fs.readFileSync(path.join(__dirname, "../functions/previewReport.js"), "utf8");
+assert(
+  previewReportSource.includes("stores job receipt photos, unlocks unlimited invoices &amp; projects, and keeps 0% ScanGo platform fees."),
+  "Preview report template should match updated Pro upsell copy"
+);
+assert(
+  !previewReportSource.includes("captures receipt expenses with AI"),
+  "Preview report template must not claim AI receipt expense capture"
+);
 assert(!zeroEmail.emailHtml.includes("⭐ PRO SUBSCRIBER"), "Free tier user should not have Pro badge");
 assert.strictEqual(zeroEmail.selectedTipId, ONBOARDING_STRIPE_TIPS[0].id, "Zero activity email should expose selectedTipId for persistence");
 console.log("✔ Test 2 Passed: Zero activity user without Stripe receives onboarding/Stripe tip and Pro upgrade banner.");
@@ -234,5 +254,11 @@ const wednesdayEligible = simulatedUsers.filter(u => !u.lastWeeklyReportSentAt);
 assert.strictEqual(wednesdayEligible.length, 5, "Remaining 5 zero-activity users should roll over to Wednesday catch-up");
 
 console.log("✔ Test 3 Passed: 150 users correctly partitioned across Monday (60 sent), Tuesday (85 sent capped), and Wednesday (5 overflow sent).");
+
+// Test 4: Verify 0% platform fee across all tiers
+assert.strictEqual(getPlatformFeeRate(null), 0, "Free tier platform fee should be 0");
+assert.strictEqual(getPlatformFeeRate({ subscriptionStatus: "active", planTier: "pro" }), 0, "Pro tier platform fee should be 0");
+assert.strictEqual(getPlatformFeeRate({ subscriptionStatus: "active", planTier: "team" }), 0, "Team tier platform fee should be 0");
+console.log("✔ Test 4 Passed: 0% platform fee verified across Free, Pro, and Team tiers.");
 
 console.log("=== All Tests Passed Successfully ===");

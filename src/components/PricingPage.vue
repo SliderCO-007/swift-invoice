@@ -22,17 +22,17 @@ const isYearly = computed(() => billingCycle.value === 'yearly');
 
 useMeta(
   'ScanGo Invoice | Pricing for Field Pros & Crews',
-  'Simple invoicing and job-site payment pricing for contractors, trades, and growing crews. Start Free ($0, 3 invoices/mo), upgrade to Pro ($12/mo or $120/yr, 0.25% fee, up to 2 seats), or scale with Team ($29/mo or $290/yr, 0.20% fee, unlimited crew seats).',
+  'Simple invoicing and job-site payment pricing for contractors, trades, and growing crews with 0% ScanGo platform fees. Start Free ($0, 3 invoices/mo), upgrade to Pro ($12/mo or $120/yr, up to 2 seats), or scale with Team ($29/mo or $290/yr, unlimited crew seats).',
 );
 
 const faqs = [
   {
-    q: 'How do ScanGo’s 0.50% / 0.25% / 0.20% platform fees work with Stripe?',
-    a: 'When clients pay an invoice online via Credit Card, Apple Pay, Google Pay, or ACH, Stripe charges its standard payment processing fee (typically 2.9% + 30¢ for cards or 0.8% capped at $5 for ACH) plus ScanGo’s small platform fee (0.50% on Free, 0.25% on Pro, or 0.20% on Team). Invoices marked paid by cash or check have $0 fees. Payouts go directly from Stripe to your bank account.',
+    q: 'Does ScanGo charge a platform fee on online Stripe payments?',
+    a: 'No — ScanGo charges 0% platform fees on every plan (Free, Pro, and Team). When clients pay online via Credit Card, Apple Pay, Google Pay, or ACH, you only pay Stripe’s standard processing rate (typically 2.9% + 30¢ for cards, or 0.8% capped at $5 for ACH) — lower than Square (3.3% + 30¢ cards, 1% uncapped ACH) and Wave (2.9% + 60¢ cards, 1% ACH). Invoices marked paid by cash or check always have $0 fees, and payouts deposit directly from Stripe to your bank account.',
   },
   {
     q: 'When does upgrading to Pro or Team pay for itself?',
-    a: 'If you collect $4,000/month in online payments on Pro Yearly ($10/mo), cutting your platform fee from 0.50% to 0.25% saves $10/month — making Pro effectively free ($4,800/month break-even on Pro Monthly). For growing crews billing $15,000–$30,000+/month, Team’s 0.20% fee and unlimited seats replace $100+/month per-seat field software.',
+    a: 'Free includes 3 invoices/month with 0% ScanGo platform fees so you can test ScanGo on live jobs with zero risk. Once you bill 4+ jobs a month, need receipt photo capture so material expenses never get lost, or want automated payment reminders collecting overdue balances for you, Pro ($12/mo or $10/mo yearly) pays for itself on a single recovered receipt or avoided late invoice. For growing crews, Team ($29/mo) gives unlimited crew seats with zero per-user fees — replacing $100+/month per-seat field software.',
   },
   {
     q: 'Do my crew members see my company revenue or invoices?',
@@ -118,7 +118,7 @@ onMounted(() => {
           Simple Pricing for Field Pros &amp; Growing Crews
         </h1>
         <p class="text-body-1 text-medium-emphasis mb-6 mx-auto" style="max-width: 640px;">
-          Invoice from the truck in under 60 seconds, get paid on the spot, and never pay per-seat crew taxes.
+          Invoice from the truck in under 60 seconds, keep 0% ScanGo platform fees on every plan, and never pay per-seat crew taxes.
         </p>
 
         <!-- Monthly / Yearly Billing Toggle -->
@@ -175,7 +175,7 @@ onMounted(() => {
             <div class="plan-price text-center my-4">
               <span class="price-amount">$0</span>
               <span class="price-period">/month</span>
-              <p class="price-note">Free forever &bull; 0.50% Stripe platform fee</p>
+              <p class="price-note">Free forever &bull; 0% ScanGo platform fee</p>
             </div>
 
             <v-divider class="my-2 mx-2" style="border-color:rgba(255,255,255,0.08);" />
@@ -201,7 +201,11 @@ onMounted(() => {
               </div>
               <div class="feature-item">
                 <v-icon size="18" color="success">mdi-check-circle</v-icon>
-                <span>Stripe Connect (Cards, Apple/Google Pay, ACH, QR)</span>
+                <span><strong>0% ScanGo platform fee</strong> — standard Stripe rates only</span>
+              </div>
+              <div class="feature-item">
+                <v-icon size="18" color="success">mdi-check-circle</v-icon>
+                <span>Stripe Connect (Cards, Apple/Google Pay, ACH capped at $5, QR)</span>
               </div>
               <div class="feature-item">
                 <v-icon size="18" color="success">mdi-check-circle</v-icon>
@@ -272,14 +276,14 @@ onMounted(() => {
                 <span class="price-amount">$120</span>
                 <span class="price-period">/year</span>
                 <p class="price-note text-amber-accent-2 font-weight-medium">
-                  Just $10/mo &bull; Pays for itself at $4,000/mo in payments
+                  Just $10/mo &bull; Save $24/yr &bull; 0% platform fee
                 </p>
               </template>
               <template v-else>
                 <span class="price-amount">$12</span>
                 <span class="price-period">/month</span>
                 <p class="price-note text-amber-accent-2 font-weight-medium">
-                  Pays for itself at $4,800/mo in online payments
+                  Unlimited billing &bull; 0% ScanGo platform fee
                 </p>
               </template>
             </div>
@@ -295,10 +299,6 @@ onMounted(() => {
               <div class="feature-item highlight-feature">
                 <v-icon size="18" color="success">mdi-check-circle</v-icon>
                 <span><strong>Unlimited invoices</strong> &amp; unlimited active projects</span>
-              </div>
-              <div class="feature-item highlight-feature">
-                <v-icon size="18" color="light-blue-accent-3">mdi-percent</v-icon>
-                <span><strong>Lower 0.25% platform fee</strong> (cut Free fee in half)</span>
               </div>
               <div class="feature-item highlight-feature">
                 <v-icon size="18" color="amber-accent-3">mdi-bell-ring-outline</v-icon>
@@ -370,14 +370,14 @@ onMounted(() => {
                 <span class="price-amount">$290</span>
                 <span class="price-period">/year</span>
                 <p class="price-note text-teal-accent-3 font-weight-medium">
-                  $24.17/mo &bull; Lowest 0.20% fee + zero per-seat cost
+                  $24.17/mo &bull; 0% platform fee + zero per-seat cost
                 </p>
               </template>
               <template v-else>
                 <span class="price-amount">$29</span>
                 <span class="price-period">/month</span>
                 <p class="price-note text-teal-accent-3 font-weight-medium">
-                  Flat crew pricing &bull; Lowest 0.20% platform fee
+                  Flat crew pricing &bull; 0% ScanGo platform fee
                 </p>
               </template>
             </div>
@@ -393,10 +393,6 @@ onMounted(() => {
               <div class="feature-item highlight-feature">
                 <v-icon size="18" color="teal-accent-3">mdi-account-multiple-check</v-icon>
                 <span><strong>Unlimited crew member seats</strong> (no per-user tax)</span>
-              </div>
-              <div class="feature-item highlight-feature">
-                <v-icon size="18" color="teal-accent-3">mdi-percent</v-icon>
-                <span><strong>Lowest 0.20% platform fee</strong> on all Stripe payments</span>
               </div>
               <div class="feature-item highlight-feature">
                 <v-icon size="18" color="primary">mdi-clock-check-outline</v-icon>
@@ -454,6 +450,10 @@ onMounted(() => {
       <!-- ── TRUST & CREDIBILITY STRIP ───────────────────────────── -->
       <v-responsive max-width="960" class="mx-auto mt-10">
         <div class="trust-reassurance-pills mb-5">
+          <span class="reassurance-pill">
+            <v-icon size="16" color="#2dd4bf" class="mr-1">mdi-percent-outline</v-icon>
+            0% ScanGo platform fees on every plan
+          </span>
           <span class="reassurance-pill">
             <v-icon size="16" color="#34d399" class="mr-1">mdi-check-decagram</v-icon>
             Cancel anytime — zero lock-in
