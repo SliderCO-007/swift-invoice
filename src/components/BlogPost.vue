@@ -88,6 +88,7 @@
                   Create agency-quality invoices, log jobsite hours & expenses, and collect payments on-the-spot via Apple Pay, Google Pay, and Stripe QR codes.
                 </p>
                 <div class="cta-perks">
+                  <span><v-icon size="16" color="#2dd4bf" class="mr-1">mdi-check-circle</v-icon> 0% ScanGo platform fees</span>
                   <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> 3 free invoices / month</span>
                   <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> 1 active project free</span>
                   <span><v-icon size="16" color="#3b82f6" class="mr-1">mdi-check-circle</v-icon> No credit card required</span>
@@ -269,6 +270,7 @@ watch(
   background-color: #111d2f;
   color: #f1f5f9;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: clip;
 }
 
 .page-content {
@@ -588,6 +590,328 @@ watch(
   border-bottom: none;
 }
 
+/* Mobile-First Fee Comparison Cards & Responsive Pricing Blocks */
+:deep(.article-content .fee-rate-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 28px 0 36px;
+}
+
+:deep(.article-content .fee-rate-card) {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+:deep(.article-content .fee-rate-card-winner) {
+  background: linear-gradient(155deg, rgba(16, 185, 129, 0.16) 0%, rgba(14, 165, 233, 0.12) 100%);
+  border: 1.5px solid rgba(45, 212, 191, 0.55);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), 0 0 24px rgba(45, 212, 191, 0.1);
+}
+
+:deep(.article-content .fee-rate-header) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+:deep(.article-content .fee-brand) {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+:deep(.article-content .fee-pill) {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+:deep(.article-content .fee-pill-warn) {
+  background: rgba(248, 113, 113, 0.16);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+}
+
+:deep(.article-content .fee-pill-amber) {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+:deep(.article-content .fee-pill-win) {
+  background: #10b981;
+  color: #022c22;
+}
+
+:deep(.article-content .fee-rate-lines) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+:deep(.article-content .fee-rate-line) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+:deep(.article-content .text-coral) { color: #fca5a5; }
+:deep(.article-content .text-amber) { color: #fcd34d; }
+:deep(.article-content .text-emerald) { color: #34d399; }
+
+:deep(.article-content .fee-rate-note) {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #94a3b8;
+  margin-bottom: 0;
+}
+
+/* 4-Scenario Visual Bar Grid */
+:deep(.article-content .fee-scenario-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 28px 0 36px;
+}
+
+:deep(.article-content .fee-scenario-card) {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+:deep(.article-content .fee-scenario-highlight) {
+  background: linear-gradient(160deg, rgba(16, 185, 129, 0.11) 0%, rgba(15, 27, 48, 0.85) 100%);
+  border-color: rgba(45, 212, 191, 0.42);
+}
+
+:deep(.article-content .scenario-top) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+:deep(.article-content .scenario-kicker) {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7dd3fc;
+}
+
+:deep(.article-content .scenario-save-pill) {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.15);
+  color: #5eead4;
+  border: 1px solid rgba(45, 212, 191, 0.4);
+}
+
+:deep(.article-content .scenario-save-strong) {
+  background: #10b981;
+  color: #022c22;
+  border-color: #34d399;
+}
+
+:deep(.article-content .fee-scenario-card h3) {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+:deep(.article-content .scenario-desc) {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  margin-bottom: 16px;
+}
+
+:deep(.article-content .scenario-bars) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+:deep(.article-content .scenario-row-meta) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #e2e8f0;
+  margin-bottom: 5px;
+}
+
+:deep(.article-content .scenario-row-meta small) {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+:deep(.article-content .scenario-row-win .scenario-row-meta) {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+:deep(.article-content .scenario-row-win .scenario-row-meta strong) {
+  color: #34d399;
+  font-size: 1rem;
+}
+
+:deep(.article-content .scenario-track) {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+:deep(.article-content .scenario-fill) {
+  height: 100%;
+  border-radius: 999px;
+}
+
+:deep(.article-content .fill-coral) {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+:deep(.article-content .fill-amber) {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+}
+
+:deep(.article-content .fill-emerald) {
+  background: linear-gradient(90deg, #2dd4bf, #10b981);
+}
+
+:deep(.article-content .scenario-footnote) {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Responsive Fee Table Accent Column & Advantage Pills */
+:deep(.article-content .responsive-fee-table th.col-scango) {
+  background: rgba(16, 185, 129, 0.22);
+  color: #6ee7b7;
+}
+
+:deep(.article-content .responsive-fee-table td.col-scango) {
+  background: rgba(16, 185, 129, 0.09);
+  color: #34d399;
+}
+
+:deep(.article-content .responsive-fee-table td small) {
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+
+:deep(.article-content .adv-badge) {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
+:deep(.article-content .adv-badge-strong) {
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+/* Plan Summary Cards inside Article */
+:deep(.article-content .fee-plan-grid) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 24px 0 36px;
+}
+
+:deep(.article-content .fee-plan-card) {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+:deep(.article-content .fee-plan-card-featured) {
+  background: linear-gradient(165deg, rgba(37, 99, 235, 0.22) 0%, rgba(15, 27, 48, 0.85) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.52);
+}
+
+:deep(.article-content .fee-plan-name) {
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7dd3fc;
+  margin-bottom: 4px;
+}
+
+:deep(.article-content .fee-plan-price) {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+:deep(.article-content .fee-plan-price span) {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+:deep(.article-content .fee-plan-meta) {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #34d399;
+  margin: 6px 0 14px;
+}
+
+:deep(.article-content .fee-plan-card ul) {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+:deep(.article-content .fee-plan-card li) {
+  margin-bottom: 6px;
+}
+
 /* Tags */
 .article-tags {
   display: flex;
@@ -822,6 +1146,110 @@ watch(
   }
   .register-btn {
     width: 100%;
+  }
+  :deep(.article-content) {
+    font-size: 1.02rem;
+    line-height: 1.72;
+  }
+  :deep(.article-content .lead) {
+    font-size: 1.1rem;
+  }
+  :deep(.article-content h2) {
+    font-size: 1.4rem;
+    margin-top: 34px;
+  }
+  :deep(.article-content .fee-rate-grid),
+  :deep(.article-content .fee-scenario-grid),
+  :deep(.article-content .fee-plan-grid) {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  :deep(.article-content .pro-tip-box),
+  :deep(.article-content .article-summary-card) {
+    padding: 18px;
+  }
+  .cta-box-text {
+    min-width: 0;
+    width: 100%;
+  }
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+  .article-cta-box {
+    padding: 24px 18px;
+  }
+  :deep(.article-content .fee-rate-card),
+  :deep(.article-content .fee-scenario-card),
+  :deep(.article-content .fee-plan-card) {
+    min-width: 0;
+    padding: 18px 16px;
+  }
+  :deep(.article-content .scenario-row-meta) {
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+  }
+  /* Transform fee summary table into zero-scroll stacked cards on mobile */
+  :deep(.article-content .responsive-fee-table-wrap) {
+    overflow-x: visible;
+    border: none;
+    background: transparent;
+  }
+  :deep(.article-content .responsive-fee-table thead) {
+    display: none;
+  }
+  :deep(.article-content .responsive-fee-table),
+  :deep(.article-content .responsive-fee-table tbody),
+  :deep(.article-content .responsive-fee-table tr),
+  :deep(.article-content .responsive-fee-table td) {
+    display: block;
+    width: 100%;
+  }
+  :deep(.article-content .responsive-fee-table tr) {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  :deep(.article-content .responsive-fee-table td) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 4px;
+    text-align: right;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.92rem;
+  }
+  :deep(.article-content .responsive-fee-table td .cell-val) {
+    text-align: right;
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  :deep(.article-content .responsive-fee-table td:last-child) {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+  :deep(.article-content .responsive-fee-table td::before) {
+    content: attr(data-label);
+    font-weight: 600;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  :deep(.article-content .responsive-fee-table td:first-child) {
+    padding-top: 2px;
+    font-size: 1rem;
+    color: #ffffff;
+  }
+  :deep(.article-content .responsive-fee-table td.col-scango) {
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 4px 0;
   }
 }
 </style>

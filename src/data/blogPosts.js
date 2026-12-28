@@ -5,6 +5,302 @@
 
 export const blogPosts = [
   {
+    id: 6,
+    slug: 'scango-vs-square-vs-wave-invoicing-fees',
+    title: 'ScanGo Invoice vs. Square & Wave: The Real Cost of "Free" Invoicing Fees',
+    subtitle: 'Square and Wave advertise $0 free tiers, then bake their margin into your card and ACH rates. Here is the exact dollar-for-dollar math across 4 real job sizes with ScanGo’s 0% platform fee.',
+    category: 'Software Comparison',
+    targetAudience: 'Contractors, Trades, Freelancers & Local Service Pros',
+    author: {
+      name: 'ScanGo Product Strategy',
+      role: 'Pricing & Payment Operations',
+      avatar: '/Logo_fav.png'
+    },
+    publishedAt: '2026-12-27',
+    readTime: '5 min read',
+    tags: ['Square Alternative', 'Wave Alternative', '0% Platform Fee', 'ACH Payments', 'Stripe Connect', 'Contractor Invoicing'],
+    metaDescription: 'Side-by-side invoicing fee comparison of ScanGo Invoice (0% platform fee) vs. Square Free and Wave Starter across $500 card, $2,000 card, $2,000 ACH, and $5,000 ACH jobs.',
+    featured: true,
+    content: `
+      <p class="lead">When you compare free invoicing apps, Square and Wave look hard to beat on paper: <strong>$0/month</strong> and "no platform fee." But when you look closely at what actually leaves your payout on every paid invoice, a different picture emerges.</p>
+
+      <p>Square and Wave don't skip charging a platform margin on their free tiers—<strong>they bundle it directly into their payment processing rates</strong>. Because ScanGo Invoice charges a <strong>0% platform fee on every plan (Free, Pro, and Team)</strong>, you pay Stripe's direct standard rates only—making ScanGo cheaper than both Square Free and Wave Starter on every online card and ACH payment.</p>
+
+      <h2>1. The "No Platform Fee" Illusion: Free Tier Rates Side by Side</h2>
+      <p>Standard direct Stripe online processing is <strong>2.9% + $0.30</strong> for cards and <strong>0.8% capped at $5.00</strong> for US ACH bank transfers. Here is how Square Free, Wave Starter, and ScanGo Invoice compare when a customer pays your invoice online:</p>
+
+      <div class="fee-rate-grid">
+        <div class="fee-rate-card">
+          <div class="fee-rate-header">
+            <span class="fee-brand">Square Free</span>
+            <span class="fee-pill fee-pill-warn">Marked-Up Rate</span>
+          </div>
+          <div class="fee-rate-lines">
+            <div class="fee-rate-line">
+              <span>Online Cards</span>
+              <strong class="text-coral">3.3% + 30&cent;</strong>
+            </div>
+            <div class="fee-rate-line">
+              <span>ACH Bank Transfer</span>
+              <strong class="text-coral">1.0% (uncapped)</strong>
+            </div>
+          </div>
+          <p class="fee-rate-note">+0.40% built into online card invoices; no cap on ACH on the Free plan.</p>
+        </div>
+
+        <div class="fee-rate-card">
+          <div class="fee-rate-header">
+            <span class="fee-brand">Wave Starter</span>
+            <span class="fee-pill fee-pill-amber">Higher Per-Txn</span>
+          </div>
+          <div class="fee-rate-lines">
+            <div class="fee-rate-line">
+              <span>Online Cards</span>
+              <strong class="text-amber">2.9% + 60&cent;</strong>
+            </div>
+            <div class="fee-rate-line">
+              <span>ACH Bank Transfer</span>
+              <strong class="text-coral">1.0% ($1 min)</strong>
+            </div>
+          </div>
+          <p class="fee-rate-note">+$0.30 added per Visa/MC/Discover swipe; Amex runs 3.4% + 60&cent;.</p>
+        </div>
+
+        <div class="fee-rate-card fee-rate-card-winner">
+          <div class="fee-rate-header">
+            <span class="fee-brand">ScanGo Invoice</span>
+            <span class="fee-pill fee-pill-win">0% Platform Fee</span>
+          </div>
+          <div class="fee-rate-lines">
+            <div class="fee-rate-line">
+              <span>Online Cards</span>
+              <strong class="text-emerald">2.9% + 30&cent;</strong>
+            </div>
+            <div class="fee-rate-line">
+              <span>ACH Bank Transfer</span>
+              <strong class="text-emerald">0.8% (max $5)</strong>
+            </div>
+          </div>
+          <p class="fee-rate-note">Pure Stripe pass-through across Free, Pro &amp; Team. Cash &amp; check always $0.</p>
+        </div>
+      </div>
+
+      <h2>2. Four Real-World Invoice Scenarios (Dollar-for-Dollar Math)</h2>
+      <p>Percentages are easy to gloss over until you plug in real job tickets. Below is the exact processing fee deducted across four everyday contractor and service-business invoice scenarios:</p>
+
+      <div class="fee-scenario-grid">
+        <!-- Scenario 1 -->
+        <div class="fee-scenario-card">
+          <div class="scenario-top">
+            <span class="scenario-kicker">Scenario 1 &bull; Credit / Debit Card</span>
+            <span class="scenario-save-pill">Lowest Fee</span>
+          </div>
+          <h3>$500 Card Invoice</h3>
+          <p class="scenario-desc">Everyday service call, diagnostic visit, or quick repair.</p>
+          <div class="scenario-bars">
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Square Free <small>(3.3% + 30&cent;)</small></span><strong>$16.80</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-coral" style="width: 100%;"></div></div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Wave Starter <small>(2.9% + 60&cent;)</small></span><strong>$15.10</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-amber" style="width: 90%;"></div></div>
+            </div>
+            <div class="scenario-row scenario-row-win">
+              <div class="scenario-row-meta"><span>ScanGo (0% fee) <small>(2.9% + 30&cent;)</small></span><strong>$14.80</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-emerald" style="width: 88%;"></div></div>
+            </div>
+          </div>
+          <p class="scenario-footnote">Cheaper than both Square ($2.00 saved) and Wave (Amex on Wave is $17.60).</p>
+        </div>
+
+        <!-- Scenario 2 -->
+        <div class="fee-scenario-card">
+          <div class="scenario-top">
+            <span class="scenario-kicker">Scenario 2 &bull; Credit / Debit Card</span>
+            <span class="scenario-save-pill">Save $8 vs Square</span>
+          </div>
+          <h3>$2,000 Card Invoice</h3>
+          <p class="scenario-desc">Full-day equipment install, panel upgrade, or multi-room job.</p>
+          <div class="scenario-bars">
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Square Free <small>(3.3% + 30&cent;)</small></span><strong>$66.30</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-coral" style="width: 100%;"></div></div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Wave Starter <small>(2.9% + 60&cent;)</small></span><strong>$58.60</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-amber" style="width: 88%;"></div></div>
+            </div>
+            <div class="scenario-row scenario-row-win">
+              <div class="scenario-row-meta"><span>ScanGo (0% fee) <small>(2.9% + 30&cent;)</small></span><strong>$58.30</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-emerald" style="width: 87%;"></div></div>
+            </div>
+          </div>
+          <p class="scenario-footnote">Saves $8.00 per invoice vs. Square Free (Wave Amex runs $68.60).</p>
+        </div>
+
+        <!-- Scenario 3 -->
+        <div class="fee-scenario-card fee-scenario-highlight">
+          <div class="scenario-top">
+            <span class="scenario-kicker">Scenario 3 &bull; ACH Bank Transfer</span>
+            <span class="scenario-save-pill scenario-save-strong">4&times; Cheaper (&minus;$15)</span>
+          </div>
+          <h3>$2,000 ACH Invoice</h3>
+          <p class="scenario-desc">Where Stripe's $5 ACH cap separates ScanGo from uncapped 1% apps.</p>
+          <div class="scenario-bars">
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Square Free <small>(1.0%, uncapped)</small></span><strong>$20.00</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-coral" style="width: 100%;"></div></div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Wave Starter <small>(1.0%)</small></span><strong>$20.00</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-coral" style="width: 100%;"></div></div>
+            </div>
+            <div class="scenario-row scenario-row-win">
+              <div class="scenario-row-meta"><span>ScanGo (0% fee) <small>(Stripe $5 cap)</small></span><strong>$5.00</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-emerald" style="width: 25%;"></div></div>
+            </div>
+          </div>
+          <p class="scenario-footnote">One $2,000 ACH invoice saves $15—more than the entire $12/mo cost of ScanGo Pro.</p>
+        </div>
+
+        <!-- Scenario 4 -->
+        <div class="fee-scenario-card fee-scenario-highlight">
+          <div class="scenario-top">
+            <span class="scenario-kicker">Scenario 4 &bull; Big Project ACH</span>
+            <span class="scenario-save-pill scenario-save-strong">10&times; Cheaper (&minus;$45)</span>
+          </div>
+          <h3>$5,000 ACH Invoice</h3>
+          <p class="scenario-desc">Remodel draws, roofing deposits, hardscaping, or commercial work.</p>
+          <div class="scenario-bars">
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Square Free <small>(1.0%, uncapped)</small></span><strong>$50.00</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-coral" style="width: 100%;"></div></div>
+            </div>
+            <div class="scenario-row">
+              <div class="scenario-row-meta"><span>Wave Starter <small>(1.0%)</small></span><strong>$50.00</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-coral" style="width: 100%;"></div></div>
+            </div>
+            <div class="scenario-row scenario-row-win">
+              <div class="scenario-row-meta"><span>ScanGo (0% fee) <small>(Stripe $5 cap)</small></span><strong>$5.00</strong></div>
+              <div class="scenario-track"><div class="scenario-fill fill-emerald" style="width: 10%;"></div></div>
+            </div>
+          </div>
+          <p class="scenario-footnote">Saves $45 on a single invoice because Stripe's $5 ACH cap stays intact.</p>
+        </div>
+      </div>
+
+      <h2>3. Quick-Reference Fee Summary Table</h2>
+      <p>Bookmark or share this side-by-side table before your next large quote:</p>
+
+      <div class="comparison-table-wrapper responsive-fee-table-wrap">
+        <table class="comparison-table responsive-fee-table">
+          <thead>
+            <tr>
+              <th>Payment Scenario</th>
+              <th>Square Free</th>
+              <th>Wave Starter</th>
+              <th class="col-scango">ScanGo (0% Fee)</th>
+              <th>Your Advantage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Scenario"><span class="cell-val"><strong>$500 Card Invoice</strong></span></td>
+              <td data-label="Square Free"><span class="cell-val">$16.80 <small>(3.3% + 30&cent;)</small></span></td>
+              <td data-label="Wave Starter"><span class="cell-val">$15.10 <small>(2.9% + 60&cent;)</small></span></td>
+              <td data-label="ScanGo (0% Fee)" class="col-scango"><span class="cell-val"><strong>$14.80</strong></span></td>
+              <td data-label="Your Advantage"><span class="cell-val"><span class="adv-badge">Cheaper than both</span></span></td>
+            </tr>
+            <tr>
+              <td data-label="Scenario"><span class="cell-val"><strong>$2,000 Card Invoice</strong></span></td>
+              <td data-label="Square Free"><span class="cell-val">$66.30</span></td>
+              <td data-label="Wave Starter"><span class="cell-val">$58.60 <small>(Amex $68.60)</small></span></td>
+              <td data-label="ScanGo (0% Fee)" class="col-scango"><span class="cell-val"><strong>$58.30</strong></span></td>
+              <td data-label="Your Advantage"><span class="cell-val"><span class="adv-badge">Saves $8 vs. Square</span></span></td>
+            </tr>
+            <tr>
+              <td data-label="Scenario"><span class="cell-val"><strong>$2,000 ACH Invoice</strong></span></td>
+              <td data-label="Square Free"><span class="cell-val">$20.00 <small>(1%, no cap)</small></span></td>
+              <td data-label="Wave Starter"><span class="cell-val">$20.00 <small>(1%)</small></span></td>
+              <td data-label="ScanGo (0% Fee)" class="col-scango"><span class="cell-val"><strong>$5.00</strong> <small>($5 cap)</small></span></td>
+              <td data-label="Your Advantage"><span class="cell-val"><span class="adv-badge adv-badge-strong">4&times; cheaper (&minus;$15)</span></span></td>
+            </tr>
+            <tr>
+              <td data-label="Scenario"><span class="cell-val"><strong>$5,000 ACH Invoice</strong></span></td>
+              <td data-label="Square Free"><span class="cell-val">$50.00</span></td>
+              <td data-label="Wave Starter"><span class="cell-val">$50.00</span></td>
+              <td data-label="ScanGo (0% Fee)" class="col-scango"><span class="cell-val"><strong>$5.00</strong> <small>($5 cap)</small></span></td>
+              <td data-label="Your Advantage"><span class="cell-val"><span class="adv-badge adv-badge-strong">Saves $45 on one job</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pro-tip-box">
+        <div class="pro-tip-header">
+          <span class="pro-tip-badge">Pro Tip</span>
+          <strong>Why the $5 ACH Cap Changes the Math for Trades &amp; Contractors</strong>
+        </div>
+        <p>If you invoice $2,000 to $10,000+ for HVAC installs, plumbing rough-ins, landscaping, roofing, or remodeling, letting clients pay via ACH bank transfer right from your ScanGo payment link caps processing at <strong>$5 flat</strong>. On uncapped 1% platforms, a $5,000 draw costs $50 and a $10,000 draw costs $100—every single time.</p>
+      </div>
+
+      <h2>4. Simple Plans That Scale Without Per-Seat Taxes</h2>
+      <p>Every ScanGo Invoice tier carries <strong>0% ScanGo platform fees</strong> and direct Stripe payouts straight to your bank account (and invoices marked paid by cash or check always have $0 fees):</p>
+
+      <div class="fee-plan-grid">
+        <div class="fee-plan-card">
+          <div class="fee-plan-name">Free</div>
+          <div class="fee-plan-price">$0<span>/mo</span></div>
+          <p class="fee-plan-meta">0% ScanGo platform fee</p>
+          <ul>
+            <li>3 invoices / month (resets on the 1st)</li>
+            <li>1 active project with time tracking</li>
+            <li>AI Voice-to-Invoice, Text-2-Pay SMS &amp; QR</li>
+            <li>No credit card required</li>
+          </ul>
+        </div>
+
+        <div class="fee-plan-card fee-plan-card-featured">
+          <div class="fee-plan-name">Pro</div>
+          <div class="fee-plan-price">$12<span>/mo</span></div>
+          <p class="fee-plan-meta">or $120/yr (2 months free) &bull; 0% fee</p>
+          <ul>
+            <li>Unlimited invoices &amp; active projects</li>
+            <li>Receipt photo capture &amp; expense storage</li>
+            <li>Automated payment reminders</li>
+            <li>Up to 2 seats (owner + helper/bookkeeper)</li>
+          </ul>
+        </div>
+
+        <div class="fee-plan-card">
+          <div class="fee-plan-name">Team</div>
+          <div class="fee-plan-price">$29<span>/mo</span></div>
+          <p class="fee-plan-meta">or $290/yr &bull; 0% fee</p>
+          <ul>
+            <li>Unlimited crew member seats ($0/seat tax)</li>
+            <li>Crew logs job hours &amp; supply receipts</li>
+            <li>Owner-only revenue &amp; rate privacy</li>
+            <li>Payroll-ready team hours CSV exports</li>
+          </ul>
+        </div>
+      </div>
+
+      <h2>5. Honest Breakdown: Which Platform Fits Your Business Best?</h2>
+      <p>Different businesses need different tools. Here is a straightforward way to decide:</p>
+      <ul>
+        <li><strong>Choose Square</strong> if you run a brick-and-mortar retail counter, cafe, or storefront that depends on physical countertop registers and retail inventory POS hardware.</li>
+        <li><strong>Choose Wave</strong> if your #1 priority is free double-entry bookkeeping (balance sheets and bank reconciliation) and you rarely send high-ticket ACH invoices.</li>
+        <li><strong>Choose ScanGo Invoice</strong> if you bill from the field or on the go and want <strong>0% platform fees</strong>, Stripe's <strong>$5 ACH cap</strong>, <strong>AI Voice-to-Invoice</strong>, <strong>Text-2-Pay SMS</strong>, <strong>Scan-to-Pay QR codes</strong>, on-site receipt capture, and flat-rate crew seats without accounting bloat.</li>
+      </ul>
+
+      <div class="article-summary-card">
+        <h3>Bottom Line</h3>
+        <p>Don't judge an invoicing app solely by its monthly sticker price—check the card markup and ACH cap. With <strong>0% ScanGo platform fees</strong> across Free, Pro, and Team, you keep more of every job from day one, whether a client pays $500 by Apple Pay or $5,000 by ACH bank transfer.</p>
+      </div>
+    `
+  },
+  {
     id: 5,
     slug: 'scango-vs-quickbooks-xero-comparison',
     title: 'ScanGo Invoice vs. QuickBooks & Xero: Do You Really Need a $400/Year Accounting Ledger?',
@@ -20,7 +316,7 @@ export const blogPosts = [
     readTime: '6 min read',
     tags: ['QuickBooks Alternative', 'Xero Alternative', 'Invoicing', 'Small Business', 'Cash Flow', 'Stripe Payments'],
     metaDescription: 'Detailed comparison of ScanGo Invoice vs. QuickBooks Online and Xero. Discover how small businesses, freelancers, and contractors save $300-$900/year and get paid faster without accounting bloat.',
-    featured: true,
+    featured: false,
     content: `
       <p class="lead">Every year, hundreds of thousands of independent operators, freelancers, and small business owners sign up for QuickBooks Online or Xero believing that's simply "what you have to use to bill a client." Six months later, they find themselves paying <strong>$400 to $1,000+ per year</strong> for bloated enterprise accounting ledgers, wrestling with debit-and-credit jargon, and spending their Sunday nights sorting paperwork at the kitchen table.</p>
 

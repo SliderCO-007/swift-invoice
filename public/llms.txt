@@ -55,6 +55,7 @@ ScanGo Invoice uses a simple freemium subscription model with **0% ScanGo platfo
 
 ## Guides & Blog Articles
 
+- [ScanGo Invoice vs. Square & Wave: The Real Cost of "Free" Invoicing Fees](https://scangoinvoice.com/blog/scango-vs-square-vs-wave-invoicing-fees/): Dollar-for-dollar card and ACH processing comparison across $500, $2,000, and $5,000 invoices showing how ScanGo's 0% platform fee and Stripe's $5 ACH cap save contractors money on every job.
 - [ScanGo Invoice vs. QuickBooks & Xero](https://scangoinvoice.com/blog/scango-vs-quickbooks-xero-comparison/): Cost and workflow comparison for freelancers, contractors, and small businesses who want fast mobile invoicing without accounting ledger bloat.
 - [8 Ways Trade Contractors Can Get Paid Same-Day on the Job Site](https://scangoinvoice.com/blog/contractor-same-day-payment-guide/): Actionable tactics for plumbers, electricians, HVAC techs, and remodelers to eliminate 38-day payment delays.
 - [The Female Entrepreneur's Guide to Confident Pricing & Getting Paid on Time](https://scangoinvoice.com/blog/female-entrepreneurs-pricing-invoicing-guide/): Strategies for creative consultants, event planners, tradeswomen, and studio founders to price confidently and enforce payment terms.
