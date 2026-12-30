@@ -62,7 +62,7 @@ ScanGo Invoice uses a simple freemium subscription model with **0% ScanGo platfo
 - [8 Ways Trade Contractors Can Get Paid Same-Day on the Job Site](https://scangoinvoice.com/blog/contractor-same-day-payment-guide/): Actionable tactics for plumbers, electricians, HVAC techs, and remodelers to eliminate 38-day payment delays.
 - [The Female Entrepreneur's Guide to Confident Pricing & Getting Paid on Time](https://scangoinvoice.com/blog/female-entrepreneurs-pricing-invoicing-guide/): Strategies for creative consultants, event planners, tradeswomen, and studio founders to price confidently and enforce payment terms.
 - [Net 30 vs. Due on Receipt: Which Invoice Terms Actually Get You Paid?](https://scangoinvoice.com/blog/net-30-vs-due-on-receipt/): Why Net 30 slows small business cash flow and exact wording to get paid in under 48 hours.
-- [How to Accept Credit Cards, Apple Pay & ACH Without a $400 Card Reader](https://scangoinvoice.com/blog/accept-mobile-payments-without-terminal/): How dynamic on-invoice QR codes and Stripe checkout replace hardware card terminals.
+- [How to Accept Credit Card Payments Without a Machine (No Card Reader Needed)](https://scangoinvoice.com/blog/accept-mobile-payments-without-terminal/): Complete guide to taking credit cards, Apple Pay, Google Pay, and $5-capped ACH directly from your phone via Scan-to-Pay QR codes and Text-2-Pay SMS with 0% ScanGo platform fees—no POS terminal or card reader required.
 
 ## Optional
 

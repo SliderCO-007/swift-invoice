@@ -3400,3 +3400,14 @@ Create dedicated, evergreen SEO/GEO solution pages (`/contractor-invoicing` and 
 - **[MODIFY] `src/router/index.js` & `src/components/AppBar.vue`** — Registered `/contractor-invoicing` and `/project-invoicing` routes and mobile titles.
 - **[MODIFY] `scripts/generate-lp-meta.js`** — Pre-renders `dist/contractor-invoicing/index.html` and `dist/project-invoicing/index.html` with full `<title>`, meta description, OG/Twitter tags, canonical URL, and inline `<script type="application/ld+json">`.
 - **[MODIFY] `public/sitemap.xml`, `public/llms.txt`, `src/components/LandingPage.vue`** — Added both solution pages to the sitemap (`priority: 0.9`), AI discovery manifest (`llms.txt`), and homepage footer links.
+
+
+## SEO & Conversion Upgrade for "Accept Credit Card Payment Without Machine" Guide (v151)
+
+### Purpose
+Capitalize on strong organic search performance for `"accept credit card payment without machine"` on `/blog/accept-mobile-payments-without-terminal/` by expanding the guide with exact keyword alignment, ScanGo's current 0% platform fee and `$5`-capped ACH proof, an interactive mid-article Scan-to-Pay QR preview + `/pay/demo` CTA, and machine-readable `BlogPosting` + `FAQPage` JSON-LD structured data.
+
+### Key Changes
+- **[MODIFY] `src/data/blogPosts.js`** — Upgraded `accept-mobile-payments-without-terminal` with `"without a machine"` title/meta alignment, `updatedAt: '2026-12-30'`, 4 hardware-free payment methods, zero-scroll responsive comparison table (POS Card Machine vs. Square Free vs. Wave Starter vs. ScanGo Invoice), inline `/Scan2Pay.jpeg` QR preview + `/pay/demo` & `/register` CTAs, `$5,000` ACH fee savings breakdown, internal links to `/contractor-invoicing` & `/pricing`, and 6 targeted FAQs.
+- **[MODIFY] `src/components/BlogPost.vue`** — Added `updatedAt` byline display, reusable `post.faqs` accordion renderer, reactive `BlogPosting` + `FAQPage` JSON-LD injection, and responsive CSS for `.inline-demo-card` and blog FAQ panels.
+- **[MODIFY] `scripts/generate-lp-meta.js`, `public/sitemap.xml`, `public/llms.txt`** — Added `dateModified` and `@graph` (`BlogPosting` + `FAQPage`) pre-rendering for blog posts with FAQs, raised sitemap priority to `0.9` with `lastmod: 2026-12-30`, and updated `llms.txt`.

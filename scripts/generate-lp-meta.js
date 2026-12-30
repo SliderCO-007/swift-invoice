@@ -84,7 +84,9 @@ blogPosts.forEach((post) => {
     url: `https://scangoinvoice.com/blog/${post.slug}/`,
     isArticle: true,
     publishedAt: post.publishedAt,
-    author: post.author.name
+    updatedAt: post.updatedAt || post.publishedAt,
+    author: post.author.name,
+    faqs: post.faqs || []
   });
 });
 
@@ -149,12 +151,12 @@ allPages.forEach((page) => {
       `<meta property="og:type" content="article" />`
     );
 
-    const schemaJson = JSON.stringify({
-      "@context": "https://schema.org",
+    const blogPostingSchema = {
       "@type": "BlogPosting",
       "headline": page.title,
       "description": page.description,
       "datePublished": page.publishedAt,
+      "dateModified": page.updatedAt || page.publishedAt,
       "author": {
         "@type": "Organization",
         "name": "ScanGo Invoice",
@@ -172,7 +174,33 @@ allPages.forEach((page) => {
         "@type": "WebPage",
         "@id": page.url
       }
-    });
+    };
+
+    const schemaPayload =
+      Array.isArray(page.faqs) && page.faqs.length > 0
+        ? {
+            "@context": "https://schema.org",
+            "@graph": [
+              blogPostingSchema,
+              {
+                "@type": "FAQPage",
+                "mainEntity": page.faqs.map((faq) => ({
+                  "@type": "Question",
+                  "name": faq.question,
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": faq.answer
+                  }
+                }))
+              }
+            ]
+          }
+        : {
+            "@context": "https://schema.org",
+            ...blogPostingSchema
+          };
+
+    const schemaJson = JSON.stringify(schemaPayload);
 
     const injection = `
   <link rel="canonical" href="${page.url}" />

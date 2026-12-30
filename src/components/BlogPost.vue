@@ -29,7 +29,10 @@
               <img :src="post.author.avatar" alt="ScanGo" class="author-avatar" />
               <div>
                 <div class="author-name">{{ post.author.name }}</div>
-                <div class="author-meta">{{ post.author.role }} &bull; {{ formattedDate }}</div>
+                <div class="author-meta">
+                  {{ post.author.role }} &bull; {{ formattedDate }}
+                  <span v-if="formattedUpdatedDate"> &bull; Updated {{ formattedUpdatedDate }}</span>
+                </div>
               </div>
             </div>
 
@@ -66,6 +69,25 @@
       <article class="article-body-wrapper">
         <v-container class="article-body-container">
           <div class="article-content" v-html="post.content"></div>
+
+          <!-- Optional Article FAQ Section -->
+          <section v-if="post.faqs && post.faqs.length" class="article-faq-section mt-10">
+            <h2 class="article-faq-title mb-4">Frequently Asked Questions</h2>
+            <v-expansion-panels variant="accordion" class="article-faq-panels">
+              <v-expansion-panel
+                v-for="(faq, idx) in post.faqs"
+                :key="idx"
+                class="article-faq-panel"
+              >
+                <v-expansion-panel-title class="article-faq-question">
+                  {{ faq.question }}
+                </v-expansion-panel-title>
+                <v-expansion-panel-text class="article-faq-answer">
+                  {{ faq.answer }}
+                </v-expansion-panel-text>
+              </v-expansion-panel>
+            </v-expansion-panels>
+          </section>
 
           <!-- Tags -->
           <div class="article-tags mt-10">
@@ -184,10 +206,10 @@ const relatedPosts = computed(() => (post.value ? getRelatedPosts(post.value.slu
 
 const copied = ref(false);
 
-const formattedDate = computed(() => {
-  if (!post.value?.publishedAt) return '';
+const formatIsoDate = (iso) => {
+  if (!iso) return '';
   try {
-    const [year, month, day] = post.value.publishedAt.split('-');
+    const [year, month, day] = iso.split('-');
     const date = new Date(year, month - 1, day);
     return date.toLocaleDateString('en-US', {
       month: 'long',
@@ -195,9 +217,16 @@ const formattedDate = computed(() => {
       year: 'numeric'
     });
   } catch {
-    return post.value.publishedAt;
+    return iso;
   }
-});
+};
+
+const formattedDate = computed(() => formatIsoDate(post.value?.publishedAt));
+const formattedUpdatedDate = computed(() =>
+  post.value?.updatedAt && post.value.updatedAt !== post.value.publishedAt
+    ? formatIsoDate(post.value.updatedAt)
+    : ''
+);
 
 const isShareSupported = typeof navigator !== 'undefined' && !!navigator.share;
 
@@ -240,11 +269,52 @@ const navigateToPost = (slug) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
-// Reactively update meta tags whenever slug / post changes
+// Reactively update meta tags & JSON-LD whenever slug / post changes
 watch(
   post,
   (currentPost) => {
     if (currentPost) {
+      const canonicalUrl = `https://scangoinvoice.com/blog/${currentPost.slug}/`;
+      const blogPostingSchema = {
+        '@type': 'BlogPosting',
+        headline: `${currentPost.title} | ScanGo Invoice Blog`,
+        description: currentPost.metaDescription,
+        datePublished: currentPost.publishedAt,
+        dateModified: currentPost.updatedAt || currentPost.publishedAt,
+        author: {
+          '@type': 'Organization',
+          name: 'ScanGo Invoice',
+          url: 'https://scangoinvoice.com'
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'ScanGo Invoice',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://scangoinvoice.com/Logo.webp'
+          }
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': canonicalUrl
+        }
+      };
+
+      const schemaGraph = [blogPostingSchema];
+      if (Array.isArray(currentPost.faqs) && currentPost.faqs.length > 0) {
+        schemaGraph.push({
+          '@type': 'FAQPage',
+          mainEntity: currentPost.faqs.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer
+            }
+          }))
+        });
+      }
+
       useHead({
         title: `${currentPost.title} | ScanGo Invoice Blog`,
         meta: [
@@ -252,10 +322,19 @@ watch(
           { property: 'og:title', content: `${currentPost.title} | ScanGo Invoice` },
           { property: 'og:description', content: currentPost.metaDescription },
           { property: 'og:type', content: 'article' },
-          { property: 'og:url', content: `https://scangoinvoice.com/blog/${currentPost.slug}` },
+          { property: 'og:url', content: canonicalUrl },
           { name: 'twitter:card', content: 'summary_large_image' },
           { name: 'twitter:title', content: currentPost.title },
           { name: 'twitter:description', content: currentPost.metaDescription }
+        ],
+        script: [
+          {
+            type: 'application/ld+json',
+            children: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@graph': schemaGraph
+            })
+          }
         ]
       });
     }
@@ -1005,6 +1084,113 @@ watch(
   border-radius: 12px !important;
 }
 
+/* Inline Interactive Demo Card inside Article Content */
+:deep(.article-content .inline-demo-card) {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.1) 0%, rgba(16, 185, 129, 0.08) 100%);
+  border: 1px solid rgba(45, 212, 191, 0.3);
+  border-radius: 18px;
+  padding: 24px;
+  margin: 28px 0;
+}
+
+:deep(.article-content .inline-demo-visual) {
+  display: flex;
+  justify-content: center;
+}
+
+:deep(.article-content .qr-preview-img) {
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+:deep(.article-content .inline-demo-body ol) {
+  margin: 12px 0 18px;
+  padding-left: 20px;
+}
+
+:deep(.article-content .inline-demo-body li) {
+  margin-bottom: 10px;
+  font-size: 0.96rem;
+  line-height: 1.55;
+}
+
+:deep(.article-content .inline-demo-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+:deep(.article-content .inline-btn-demo),
+:deep(.article-content .inline-btn-free) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+:deep(.article-content .inline-btn-demo) {
+  background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(14, 165, 233, 0.35);
+}
+
+:deep(.article-content .inline-btn-free) {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #e0f2fe !important;
+}
+
+:deep(.article-content .inline-btn-demo:hover),
+:deep(.article-content .inline-btn-free:hover) {
+  transform: translateY(-2px);
+}
+
+/* Article FAQ Section */
+.article-faq-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 32px;
+}
+
+.article-faq-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.article-faq-panel {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f1f5f9 !important;
+  margin-bottom: 10px;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.article-faq-question {
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: #ffffff !important;
+}
+
+.article-faq-answer {
+  color: #cbd5e1 !important;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
 /* Related Posts */
 .related-section {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -1160,9 +1346,21 @@ watch(
   }
   :deep(.article-content .fee-rate-grid),
   :deep(.article-content .fee-scenario-grid),
-  :deep(.article-content .fee-plan-grid) {
+  :deep(.article-content .fee-plan-grid),
+  :deep(.article-content .inline-demo-card) {
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
+  }
+  :deep(.article-content .inline-demo-card) {
+    padding: 18px;
+  }
+  :deep(.article-content .inline-demo-actions) {
+    flex-direction: column;
+  }
+  :deep(.article-content .inline-btn-demo),
+  :deep(.article-content .inline-btn-free) {
+    width: 100%;
+    text-align: center;
   }
   :deep(.article-content .pro-tip-box),
   :deep(.article-content .article-summary-card) {
