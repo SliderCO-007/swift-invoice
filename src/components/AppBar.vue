@@ -71,6 +71,8 @@ const subPageTitles = {
   'UserGuide': 'User Guide',
   'BlogIndex': 'Resource Hub',
   'BlogPost': 'Guide',
+  'ContractorInvoicing': 'Contractor Invoicing',
+  'ProjectInvoicing': 'Project Invoicing',
 };
 
 const isSubPage = computed(() => {

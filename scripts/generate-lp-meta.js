@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { blogPosts } from '../src/data/blogPosts.js';
+import { solutionPagesList, buildSolutionJsonLd } from '../src/data/solutionPages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -62,8 +63,18 @@ const landingPages = [
   }
 ];
 
-// Combine Landing Pages and Blog Articles
+// Combine Landing Pages, Solution Pages, and Blog Articles
 const allPages = [...landingPages];
+
+solutionPagesList.forEach((solution) => {
+  allPages.push({
+    path: solution.slug,
+    title: solution.metaTitle,
+    description: solution.metaDescription,
+    url: solution.canonicalUrl,
+    jsonLd: buildSolutionJsonLd(solution),
+  });
+});
 
 blogPosts.forEach((post) => {
   allPages.push({
@@ -167,6 +178,14 @@ allPages.forEach((page) => {
   <link rel="canonical" href="${page.url}" />
   <script type="application/ld+json">
   ${schemaJson}
+  </script>
+</head>`;
+    modifiedHtml = modifiedHtml.replace(/<\/head>/i, injection);
+  } else if (page.jsonLd) {
+    const injection = `
+  <link rel="canonical" href="${page.url}" />
+  <script type="application/ld+json">
+  ${JSON.stringify(page.jsonLd)}
   </script>
 </head>`;
     modifiedHtml = modifiedHtml.replace(/<\/head>/i, injection);

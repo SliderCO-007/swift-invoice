@@ -10,6 +10,16 @@ const routes = [
     component: LandingPage,
   },
   {
+    path: '/contractor-invoicing',
+    name: 'ContractorInvoicing',
+    component: () => import('../components/ContractorInvoicingPage.vue'),
+  },
+  {
+    path: '/project-invoicing',
+    name: 'ProjectInvoicing',
+    component: () => import('../components/ProjectInvoicingPage.vue'),
+  },
+  {
     path: '/lp/get-paid-faster',
     name: 'ContractorLandingPage',
     component: () => import('../components/ContractorLandingPage.vue'),

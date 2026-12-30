@@ -521,6 +521,8 @@
         <p>
           &copy; 2026 ScanGo Invoice. All rights reserved. |
           <a href="mailto:support@scangoinvoice.com">support@scangoinvoice.com</a> |
+          <router-link to="/contractor-invoicing">Contractor Invoicing</router-link> |
+          <router-link to="/project-invoicing">Project Invoicing</router-link> |
           <router-link to="/about">About Us</router-link> |
           <router-link to="/blog">Blog</router-link> |
           <router-link to="/guide">User Guide</router-link> |

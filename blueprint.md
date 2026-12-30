@@ -3359,3 +3359,44 @@ Eliminate the `0.50% / 0.25% / 0.20%` ScanGo platform fees across Free, Pro, and
   - `[MODIFY] src/components/TeamSettings.vue`, `src/components/UpgradeModal.vue`, `src/components/UpgradePrompt.vue`, `src/data/blogPosts.js` — Removed legacy `0.25% / 0.20%` fee references and replaced with `0% ScanGo platform fees` / zero per-seat fee positioning.
 - **Docs & AI Discovery:**
   - `[MODIFY] public/llms.txt`, `USER_GUIDE.md`, `public/carousel_generator.html`, `ICP.md` — Reconciled all pricing, competitive comparison, and fee documentation to `0%` ScanGo platform fees.
+
+## 0% Platform Fee Announcement Email CLI Script (v147)
+
+### Purpose
+Provide a reusable Resend + Firestore CLI broadcast script announcing the move to **0% ScanGo platform fees** across Free, Pro, and Team as a confident platform maturation milestone, highlighting Stripe's lower card and `$5`-capped ACH rates vs. Square and Wave, and inviting product-roadmap feedback via reply.
+
+### Key Changes
+- **[NEW] `scripts/send-zero-fee-announcement.js`** — Follows the standard Resend + Firestore dispatcher pattern with dynamic `.env` loading, `gcloud` OAuth Firestore authentication, `resolveFirstName` personalization, branded dark-theme ScanGo HTML card + plain-text fallback from `Curtis at ScanGo Invoice <curtis@scangoinvoice.com>`, `--preview-message`, `--dry-run`, `--to=<email>`, `--send`, `--force`, `--include-members`, default `--limit=100` (newest owners first), and per-user deduplication via `zeroFeeAnnouncementEmailSentAt`.
+
+## 0% Platform Fee Comparison Carousel for IG & Facebook (v148)
+
+### Purpose
+Adapt the 4-scenario payment processing comparison (Square Free vs. Wave Starter vs. ScanGo Invoice at `0%` platform fees) into a visually scannable, mobile-first 6-slide `4:5` (`1080 × 1350`) Instagram and Facebook carousel.
+
+### Key Changes
+- **[NEW] `public/social/zero-fee-comparison-carousel/sources/slide1.html` – `slide6.html` & `story1.html` – `story6.html`** — Dark glassmorphic ScanGo brand templates transforming the 4 payment scenarios (`$500 Card`, `$2,000 Card`, `$2,000 ACH`, `$5,000 ACH`) into proportional comparison bars, a hidden-fee hook opener, and a saveable Slide 6 cheat sheet + CTA in both `4:5` (`1080 × 1350`) and `9:16` (`1080 × 1920`, Stories safe-zone) layouts.
+- **[NEW] `public/social/zero-fee-comparison-carousel/slide1-hidden-fees-hook-4x5.png` – `slide6-summary-cta-4x5.png` & `story1-hidden-fees-hook-9x16.png` – `story6-summary-cta-9x16.png`** — Production-ready `4:5` Feed and `9:16` Story PNGs rendered via headless Chrome.
+- **[NEW] `social_carousel_zero_fee_comparison.md`** — Campaign playbook with visual story arc, slide-by-slide Alt Text, two caption variations (IG & Facebook), pinned comment, posting checklist, and native `9:16` Story sticker placement guide.
+
+## Mobile-Friendly Square & Wave vs. ScanGo Fee Comparison Blog Post (v149)
+
+### Purpose
+Publish a mobile-first, SEO-friendly comparison guide on `/blog/scango-vs-square-vs-wave-invoicing-fees` presenting the exact 4-scenario card & ACH fee breakdown (Square Free vs. Wave Starter vs. ScanGo Invoice at `0%` platform fees) with zero horizontal scrolling on smartphones.
+
+### Key Changes
+- **[MODIFY] `src/data/blogPosts.js`** — Added Featured Post #6 (`scango-vs-square-vs-wave-invoicing-fees`) covering the "no platform fee" PayFac rate markup, 3-card free-tier rate breakdown, 4 visual fee-bar scenario cards (`$500 Card`, `$2,000 Card`, `$2,000 ACH`, `$5,000 ACH`), responsive quick-reference table, `$5` ACH cap callout, 3-tier plan summary, and honest platform-fit guidance.
+- **[MODIFY] `src/components/BlogPost.vue`** — Added mobile-first responsive CSS for `.fee-rate-grid`, `.fee-scenario-grid` (2-col desktop → 1-col mobile), `.fee-plan-grid`, and `.responsive-fee-table` (automatically converts desktop table rows into zero-scroll `data-label` stacked cards at `<= 768px`), plus added `0% ScanGo platform fees` to the end-of-article CTA perks.
+- **[MODIFY] `public/sitemap.xml` & `public/llms.txt`** — Registered `/blog/scango-vs-square-vs-wave-invoicing-fees/` for Google/Bing indexing and AI search discovery.
+
+
+## Evergreen Keyword-Slugged Solution Pages & JSON-LD Structured Data (v150)
+
+### Purpose
+Create dedicated, evergreen SEO/GEO solution pages (`/contractor-invoicing` and `/project-invoicing`) with unique page-specific body copy, comparison tables, 4-step workflows, pricing snapshots, page-specific FAQs, and pre-rendered Schema.org JSON-LD (`SoftwareApplication` with Free/Pro/Team `Offer` pricing, `FAQPage`, and `BreadcrumbList`) so both search engines and non-JS AI crawlers (`OAI-SearchBot`, `GPTBot`, Googlebot) receive explicit, machine-readable product data directly in the HTML.
+
+### Key Changes
+- **[NEW] `src/data/solutionPages.js`** — Single source of truth for `/contractor-invoicing` and `/project-invoicing` copy, comparison tables, FAQs, and `buildSolutionJsonLd()` (`@graph` combining `SoftwareApplication`, `FAQPage`, and `BreadcrumbList`).
+- **[NEW] `src/components/SolutionPageView.vue`, `src/components/ContractorInvoicingPage.vue`, `src/components/ProjectInvoicingPage.vue`** — Dark glassmorphic responsive solution page layout and dedicated lazy-loaded route components.
+- **[MODIFY] `src/router/index.js` & `src/components/AppBar.vue`** — Registered `/contractor-invoicing` and `/project-invoicing` routes and mobile titles.
+- **[MODIFY] `scripts/generate-lp-meta.js`** — Pre-renders `dist/contractor-invoicing/index.html` and `dist/project-invoicing/index.html` with full `<title>`, meta description, OG/Twitter tags, canonical URL, and inline `<script type="application/ld+json">`.
+- **[MODIFY] `public/sitemap.xml`, `public/llms.txt`, `src/components/LandingPage.vue`** — Added both solution pages to the sitemap (`priority: 0.9`), AI discovery manifest (`llms.txt`), and homepage footer links.

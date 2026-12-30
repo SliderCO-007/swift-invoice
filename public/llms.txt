@@ -43,6 +43,8 @@ ScanGo Invoice uses a simple freemium subscription model with **0% ScanGo platfo
 ## Key Pages
 
 - [Home](https://scangoinvoice.com/): Overview of ScanGo Invoice, AI Voice-to-Invoice, instant QR & Text-2-Pay payments, and free signup.
+- [Contractor Invoicing Solution](https://scangoinvoice.com/contractor-invoicing/): Dedicated solution guide for plumbers, electricians, HVAC, painters, and trade crews covering on-site Scan-to-Pay QR, Text-2-Pay SMS, AI Voice-to-Invoice, 0% platform fees, $5-capped ACH, and Square/Wave fee comparisons.
+- [Project Invoicing & Time Tracking Solution](https://scangoinvoice.com/project-invoicing/): Dedicated solution guide for project time tracking, mobile receipt photo capture (Pro/Team), 1-click project-to-invoice conversion, Free (1 active project) vs. Pro/Team limits, and crew field logging.
 - [Features](https://scangoinvoice.com/features): Full breakdown of AI Voice-to-Invoice, Stripe Connect payments, 6 templates, project time/expense tracking, PDF/email delivery, and Text-2-Pay SMS.
 - [Pricing & Fees](https://scangoinvoice.com/pricing): Side-by-side comparison of Free ($0/mo), Pro ($12/mo or $120/yr), and Team ($29/mo or $290/yr) plans — all with 0% ScanGo platform fees — plus pricing FAQs.
 - [Live Payment Demo](https://scangoinvoice.com/pay/demo): Interactive preview of the client-facing Stripe checkout page (Cards, Apple Pay, Google Pay, ACH).
