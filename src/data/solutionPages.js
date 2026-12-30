@@ -291,8 +291,8 @@ export const solutionPages = {
       headlineHighlight: 'Turn Tracked Work into Paid Invoices in One Click.',
       subtitle:
         'Stop guessing what you worked last Tuesday or losing crumpled supply-house receipts on the truck dash. Log billable hours and expenses under each client project, then roll everything into a polished, payable invoice in one click.',
-      primaryCta: { label: 'Start Free — 1 Active Project Included', to: '/register' },
-      secondaryCta: { label: 'Compare Free, Pro & Team Plans', to: '/pricing' },
+      primaryCta: { label: 'Start Your Free Project', to: '/register' },
+      secondaryCta: { label: 'Compare Plans & Pricing', to: '/pricing' },
       trustPills: [
         { icon: 'mdi-folder-check-outline', text: 'Free: 1 active project & 3 invoices/mo' },
         { icon: 'mdi-camera-outline', text: 'Pro ($12/mo): Unlimited projects & receipt photos' },

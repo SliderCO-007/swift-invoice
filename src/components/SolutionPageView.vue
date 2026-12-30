@@ -53,25 +53,25 @@ const accentColorMap = {
             {{ page.hero.subtitle }}
           </p>
 
-          <div class="d-flex flex-column flex-sm-row justify-center align-center ga-4 mb-8">
+          <div class="hero-cta-group d-flex flex-column flex-sm-row justify-center align-center ga-4 mb-8">
             <v-btn
               :to="page.hero.primaryCta.to"
               color="primary"
               size="x-large"
               rounded="pill"
-              class="cta-primary font-weight-bold px-8"
+              class="cta-primary font-weight-bold px-6 px-sm-8"
             >
-              {{ page.hero.primaryCta.label }}
-              <v-icon end>mdi-arrow-right</v-icon>
+              <span>{{ page.hero.primaryCta.label }}</span>
+              <v-icon end class="flex-shrink-0">mdi-arrow-right</v-icon>
             </v-btn>
             <v-btn
               :to="page.hero.secondaryCta.to"
               variant="outlined"
               size="x-large"
               rounded="pill"
-              class="cta-secondary font-weight-semibold px-7"
+              class="cta-secondary font-weight-semibold px-6 px-sm-7"
             >
-              {{ page.hero.secondaryCta.label }}
+              <span>{{ page.hero.secondaryCta.label }}</span>
             </v-btn>
           </div>
 
@@ -116,7 +116,7 @@ const accentColorMap = {
               md="6"
             >
               <v-card class="glass-card pillar-card pa-6 pa-md-7 h-100">
-                <div class="d-flex align-center justify-space-between mb-4">
+                <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-4">
                   <div class="pillar-icon-box" :class="`accent-${item.accent}`">
                     <v-icon size="28" :color="accentColorMap[item.accent] || '#2dd4bf'">
                       {{ item.icon }}
@@ -160,6 +160,7 @@ const accentColorMap = {
                     <td
                       v-for="(cell, cIdx) in row.cells"
                       :key="cIdx"
+                      :data-label="page.comparisonSection.headers[cIdx + 1]"
                       :class="{ 'col-highlight': cIdx === row.cells.length - 1 }"
                     >
                       {{ cell }}
@@ -219,7 +220,7 @@ const accentColorMap = {
                 <p class="plan-summary flex-grow-1">
                   3 invoices/month, 1 active project with time tracking &amp; 1-click conversion, AI Voice-to-Invoice, Stripe Connect (0% ScanGo fee), Text-2-Pay SMS, and 6 templates.
                 </p>
-                <v-btn to="/register" variant="outlined" color="primary" block rounded="pill">
+                <v-btn to="/register" variant="outlined" color="#38bdf8" block rounded="pill" class="font-weight-semibold">
                   Start Free
                 </v-btn>
               </v-card>
@@ -306,10 +307,10 @@ const accentColorMap = {
                 variant="tonal"
                 size="large"
                 rounded="pill"
-                class="flex-shrink-0 font-weight-bold px-6"
+                class="crosslink-btn flex-shrink-0 font-weight-bold px-6"
               >
-                {{ page.crossLink.ctaLabel }}
-                <v-icon end>mdi-arrow-right</v-icon>
+                <span>{{ page.crossLink.ctaLabel }}</span>
+                <v-icon end class="flex-shrink-0">mdi-arrow-right</v-icon>
               </v-btn>
             </div>
           </v-card>
@@ -357,6 +358,7 @@ const accentColorMap = {
   background-color: #111d2f;
   color: #f1f5f9;
   font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
 }
 
 .solution-container {
@@ -433,6 +435,11 @@ const accentColorMap = {
 .cta-primary {
   text-transform: none;
   letter-spacing: 0;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 52px;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
   background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%) !important;
   color: #ffffff !important;
   box-shadow: 0 10px 28px rgba(14, 165, 233, 0.35) !important;
@@ -441,8 +448,31 @@ const accentColorMap = {
 .cta-secondary {
   text-transform: none;
   letter-spacing: 0;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 52px;
+  padding-top: 12px !important;
+  padding-bottom: 12px !important;
   border-color: rgba(148, 163, 184, 0.45) !important;
   color: #f1f5f9 !important;
+}
+
+.crosslink-btn {
+  text-transform: none;
+  letter-spacing: 0;
+  max-width: 100%;
+  height: auto !important;
+  min-height: 46px;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+.cta-primary :deep(.v-btn__content),
+.cta-secondary :deep(.v-btn__content),
+.crosslink-btn :deep(.v-btn__content) {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
 }
 
 .trust-pill-row {
@@ -781,6 +811,7 @@ const accentColorMap = {
   color: #94a3b8;
   padding: 2rem 0;
   font-size: 0.88rem;
+  line-height: 1.9;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -791,5 +822,95 @@ const accentColorMap = {
 
 .footer a:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .comparison-table {
+    min-width: 0;
+  }
+
+  .comparison-table thead {
+    display: none;
+  }
+
+  .comparison-table tbody,
+  .comparison-table tr,
+  .comparison-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .comparison-table tr {
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .comparison-table tr:last-child {
+    border-bottom: none;
+  }
+
+  .comparison-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.6rem;
+    text-align: right;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    font-size: 0.9rem;
+  }
+
+  .comparison-table tbody td:last-child {
+    border-bottom: none;
+    border-radius: 8px;
+    margin-top: 0.25rem;
+  }
+
+  .comparison-table td.row-label {
+    display: block;
+    text-align: left;
+    font-size: 1rem;
+    padding: 0 0 0.5rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .comparison-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .comparison-table tbody td.col-highlight[data-label]::before {
+    color: #a7f3d0;
+  }
+}
+
+@media (max-width: 600px) {
+  .hero-eyebrow {
+    border-radius: 16px;
+    max-width: 100%;
+    text-align: left;
+    font-size: 0.78rem;
+  }
+
+  .hero-cta-group {
+    width: 100%;
+  }
+
+  .hero-cta-group .v-btn,
+  .crosslink-btn {
+    width: 100%;
+  }
+
+  .trust-pill {
+    max-width: 100%;
+    font-size: 0.78rem;
+  }
 }
 </style>
