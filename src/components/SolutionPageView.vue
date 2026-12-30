@@ -3,7 +3,6 @@ import { computed } from 'vue';
 import { useMeta } from '../composables/useMeta';
 import { buildSolutionJsonLd } from '../data/solutionPages';
 import StripeTrustBadge from './StripeTrustBadge.vue';
-import TrustpilotWidget from './TrustpilotWidget.vue';
 
 const props = defineProps({
   page: {
@@ -257,9 +256,6 @@ const accentColorMap = {
 
           <div class="mt-8">
             <StripeTrustBadge :show-microcopy="true" />
-            <div class="trustpilot-bar mt-5">
-              <TrustpilotWidget />
-            </div>
           </div>
         </v-container>
       </section>
@@ -724,13 +720,6 @@ const accentColorMap = {
   line-height: 1.55;
   color: #cbd5e1;
   margin: 0.9rem 0 1.25rem;
-}
-
-.trustpilot-bar {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 0.85rem 1rem;
 }
 
 /* FAQ */
