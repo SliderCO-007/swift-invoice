@@ -39,13 +39,13 @@ const landingPages = [
   {
     path: 'lp/no-paywall',
     title: "What's a Paywall? | ScanGo Free Invoicing & Instant Mobile Payments",
-    description: 'Stop paying monthly subscriptions just to bill clients. ScanGo unlocks free email & Text-2-Pay SMS invoicing, instant Stripe QR codes, and jobsite tracking with no credit card required.',
+    description: 'Stop paying monthly subscriptions just to bill clients. ScanGo includes 3 free invoices/month, 1 active project, Email & Text-2-Pay SMS invoicing, and instant Stripe QR codes with 0% platform fees.',
     url: 'https://scangoinvoice.com/lp/no-paywall/'
   },
   {
     path: 'lp/receipt-rescue',
-    title: 'Ditch Unreadable Receipts & Track Projects for Free | ScanGo Invoice',
-    description: 'Stop sorting through crumpled truck receipts to guess project expenses. Snap receipt photos, track hours in the app, and convert projects to invoices for free.',
+    title: 'Ditch Unreadable Receipts & Track Job Hours | ScanGo Invoice',
+    description: 'Stop sorting through crumpled truck receipts. Track project hours free (1 active project, 3 invoices/mo), convert to invoices in one click, and unlock receipt photo capture on Pro.',
     url: 'https://scangoinvoice.com/lp/receipt-rescue/'
   },
   {

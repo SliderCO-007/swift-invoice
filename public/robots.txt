@@ -21,6 +21,10 @@ Disallow: /payment-cancel
 Disallow: /create-invoice-success
 Disallow: /unsubscribe
 Disallow: /api/
+Disallow: /carousel_generator.html
+Disallow: /reel_player.html
+Disallow: /onboarding-flow.html
+Disallow: /social/
 
 User-agent: *
 Allow: /
@@ -45,5 +49,9 @@ Disallow: /payment-cancel
 Disallow: /create-invoice-success
 Disallow: /unsubscribe
 Disallow: /api/
+Disallow: /carousel_generator.html
+Disallow: /reel_player.html
+Disallow: /onboarding-flow.html
+Disallow: /social/
 
 Sitemap: https://scangoinvoice.com/sitemap.xml

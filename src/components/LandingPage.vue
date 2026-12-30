@@ -634,7 +634,7 @@ const heroTitleHighlight = computed(() => {
   } else if (props.variant === 'no_paywall') {
     return 'Send Invoices for $0.'
   } else if (props.variant === 'receipt_rescue') {
-    return 'Track Projects for Free.'
+    return 'Track Your Next Job Free.'
   }
   return 'in One Click.'
 })
@@ -649,7 +649,7 @@ const heroSubtitleText = computed(() => {
   } else if (props.variant === 'no_paywall') {
     return 'Stop paying $40/mo subscriptions just to bill your clients. ScanGo unlocks direct Email & Text-2-Pay SMS, instant Stripe QR checkout, and jobsite tracking—with zero paywalls to get started.'
   } else if (props.variant === 'receipt_rescue') {
-    return 'Stop spending hours sorting through crumpled truck receipts just to guess your project expenses. Snap receipt photos on the spot, track hours directly in the app, and turn project work into paid invoices in one click — BAM!'
+    return 'Stop spending hours sorting through crumpled truck receipts just to guess your job expenses. Log project hours in the app, convert to a paid invoice in one click, and unlock mobile receipt photo capture on Pro ($12/mo).'
   }
   return 'Digitize your workflow on the go. Snap receipts to track expenses, log project hours, and get paid instantly via customer "Scan-to-Pay" QR codes.'
 })
@@ -662,7 +662,7 @@ const riskReductionText = computed(() => {
   } else if (props.variant === 'no_paywall') {
     return 'Start Free with 3 invoices/month & 1 active project. No credit card required.'
   } else if (props.variant === 'receipt_rescue') {
-    return 'Start tracking your next project for FREE today. Includes 3 invoices/month — no credit card required.'
+    return 'Free plan includes 3 invoices/month & 1 active project (Pro unlocks receipt photos & unlimited projects). No credit card required.'
   }
   return 'Free plan includes 3 invoices/month and 1 active project. No credit card required.'
 })
@@ -751,8 +751,8 @@ const badges = computed(() => {
       },
       {
         type: 'tracking',
-        title: 'Receipt & Hours Tracking',
-        subtitle: 'Snap jobsite receipt photos and log billable project hours without extra app fees'
+        title: 'Jobsite Hours Tracking',
+        subtitle: 'Log billable project hours (1 active project free) and convert to an invoice in one click'
       },
       {
         type: 'invoice',
@@ -764,8 +764,8 @@ const badges = computed(() => {
     return [
       {
         type: 'invoice',
-        title: 'Snap Receipt Photos',
-        subtitle: 'Ditch faded paper receipts—photograph and attach project expenses right on the spot'
+        title: 'Snap Receipt Photos (Pro)',
+        subtitle: 'Ditch faded paper receipts—photograph and attach supply expenses right on the spot on Pro ($12/mo)'
       },
       {
         type: 'tracking',
@@ -975,7 +975,7 @@ const metaTitle = props.variant === 'contractor'
       : props.variant === 'no_paywall'
         ? "What's a Paywall? | ScanGo Free Invoicing & Instant Mobile Payments"
         : props.variant === 'receipt_rescue'
-          ? 'Ditch Unreadable Receipts & Track Projects for Free | ScanGo Invoice'
+          ? 'Ditch Unreadable Receipts & Track Job Hours | ScanGo Invoice'
         : 'ScanGo Invoice | Simple Digital Invoicing';
 
 const metaDescription = props.variant === 'contractor'
@@ -985,9 +985,9 @@ const metaDescription = props.variant === 'contractor'
     : props.variant === 'time_is_money'
       ? 'Track time and expenses on your phone for you and your team. Stop losing billable hours and turn tracked work into paid client invoices instantly.'
       : props.variant === 'no_paywall'
-        ? 'Stop paying monthly subscriptions just to bill clients. ScanGo unlocks free email & Text-2-Pay SMS invoicing, instant Stripe QR codes, and jobsite tracking with no credit card required.'
+        ? 'Stop paying monthly subscriptions just to bill clients. ScanGo includes 3 free invoices/month, 1 active project, Email & Text-2-Pay SMS invoicing, and instant Stripe QR codes with 0% platform fees.'
         : props.variant === 'receipt_rescue'
-          ? 'Stop sorting through crumpled truck receipts to guess project expenses. Snap receipt photos, track hours in the app, and convert projects to invoices for free.'
+          ? 'Stop sorting through crumpled truck receipts. Track project hours free (1 active project, 3 invoices/mo), convert to invoices in one click, and unlock receipt photo capture on Pro.'
         : 'Create, download, and track professional invoices for a simple monthly or yearly price. ScanGo Invoice generates branded payment links and QR codes so customers can pay instantly.';
 
 useMeta(
