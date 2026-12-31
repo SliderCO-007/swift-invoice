@@ -1,7 +1,7 @@
 {
   "id": "/",
   "name": "ScanGo Invoice",
-  "short_name": "ScanGo",
+  "short_name": "ScanGo Invoice",
   "description": "Create, download, and send professional invoices with instant QR code payments and project tracking.",
   "start_url": "/dashboard",
   "scope": "/",
